@@ -24,7 +24,7 @@ npx xpath-to-class-chain ./tests --write    # save it
 npx xpath-to-class-chain ./tests --json     # report with every skip and warning
 ```
 
-Point `./tests` at the folder with your Appium/XCUITest code (JS/TS, Java, Kotlin, Python, Ruby, C#, PHP, JSON, YAML…). Requires Node.js 20 or newer; no dependencies.
+Point `./tests` at the folder with your Appium/XCUITest code (JS/TS, Java, Kotlin, Python, Ruby, C#, PHP, JSON, YAML…). Requires Node.js 24 or newer; no dependencies.
 
 Or try single XPaths in the [playground](https://domovou69.github.io/xpath-to-class-chain/), in the browser.
 

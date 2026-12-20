@@ -35,7 +35,7 @@
     "xpath-to-class-chain": "xpath-to-class-chain.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
     "dry": "node xpath-to-class-chain.js",
