@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>XPath to Class Chain</title>
-<meta name="description" content="Try xpath-to-class-chain in the browser: iOS XPath in, Appium class chain out, or the reason it was skipped.">
+<meta name="description" content="Try xpath-to-class-chain in the browser: iOS XPath in, Appium class chain out, or the reason there is none.">
 <style>
 :root {
   --bg: #f7f8fa; --panel: #fff; --text: #1b1f24; --muted: #5a6572; --line: #d8dde4;
@@ -35,14 +35,14 @@ button { font: inherit; cursor: pointer; }
 .chip:hover, .copy:hover { border-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
-.card.exact { border-left-color: var(--exact); } .card.close { border-left-color: var(--close); } .card.skip { border-left-color: var(--skip); }
+.card.exact { border-left-color: var(--exact); } .card.close { border-left-color: var(--close); } .card.unsupported, .card.ignored { border-left-color: var(--skip); }
 .head > *, .out > * { min-width: 0; }
 .head, .out { display: flex; gap: 10px; align-items: flex-start; }
 .out { margin-top: 8px; justify-content: space-between; }
 code { font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
 .ui { background: var(--code-bg); padding: 6px 8px; border-radius: 6px; flex: 1; }
 .badge { flex: none; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 1px 8px; border-radius: 999px; }
-.badge.exact { color: var(--exact); background: var(--exact-bg); } .badge.close { color: var(--close); background: var(--close-bg); } .badge.skip { color: var(--skip); background: var(--skip-bg); }
+.badge.exact { color: var(--exact); background: var(--exact-bg); } .badge.close { color: var(--close); background: var(--close-bg); } .badge.unsupported, .badge.ignored { color: var(--skip); background: var(--skip-bg); }
 .opt { font-weight: 400; margin: 10px 0 0; }
 .opt .muted { color: var(--muted); font-size: 14px; }
 .tag { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
@@ -63,11 +63,11 @@ footer { margin-top: 28px; color: var(--muted); font-size: 14px; }
   </nav>
   <label for="input">XPath locators, one per line</label>
   <textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
-  <label class="opt"><input type="checkbox" id="optimize"> Optimizer <span class="muted">(the CLI always runs it; the library only with <code>{ optimize: true }</code>)</span></label>
+  <label class="opt"><input type="checkbox" id="optimize" checked> Optimizer <span class="muted">(on by default in the library too; the command line always runs it)</span></label>
   <div class="bar"><span>Examples:</span><span id="examples"></span><span class="sum" id="summary" aria-live="polite"></span></div>
   <section id="results" aria-label="Results"></section>
   <footer>
-    <strong>exact</strong>: same elements, same order. <strong>close</strong>: converts, with a warning about a difference. <strong>skipped</strong>: no exact class chain; the reason says why.
+    <strong>exact</strong>: the same elements. <strong>close</strong>: it can find something else, the warning says what. <strong>unsupported</strong>: no class chain, the reason says why. <strong>ignored</strong>: not an iOS XPath.
     Checked with Appium 4.0.1 / appium-xcuitest-driver 13.8.0 / WDA 17.1.4 and Appium 3.9.0 / 12.22.8 / 16.17.7; older versions were not checked.
   </footer>
 </main>

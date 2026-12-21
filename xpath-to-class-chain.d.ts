@@ -1,175 +1,127 @@
-// Type declarations for xpath-to-class-chain.
-// The package itself is plain CommonJS (no build step); these hand-written
-// declarations describe the public surface re-exported from the entry file.
+// Type declarations for xpath-to-class-chain. The shapes are those of contract/report.schema.json in the repository.
 
-/** Outcome of a conversion / validation. Mirrors the frozen `STATUS` object. */
-export type Status =
-  | 'success'
-  | 'skipped_not_xpath'
-  | 'skipped_android'
-  | 'skipped_xpath_strategy'
-  | 'skipped_unknown_strategy'
-  | 'skipped_unsupported_logic'
-  | 'skipped_validation_failed'
-  | 'skipped_no_change';
+/**
+ * exact: the class chain finds the same elements; close: it can find something else, `warnings` say what;
+ * unsupported: no class chain; ignored: not a locator for this tool.
+ */
+export type Status = 'exact' | 'close' | 'unsupported' | 'ignored';
+
+/** Codes are stable, messages are not. */
+export interface Reason<Code extends string> {
+  code: Code;
+  message: string;
+}
+
+interface WithLocator {
+  strategy: '-ios class chain';
+  /** The class chain, with no `-ios class chain:` prefix and no source escaping. */
+  locator: string;
+  /** Empty for exact. */
+  warnings: string[];
+}
+
+export type Converted = (WithLocator & { status: 'exact' }) | (WithLocator & { status: 'close' });
+
+export interface Unsupported {
+  status: 'unsupported';
+  reason: Reason<'no-equivalent' | 'invalid-xpath' | 'check-failed' | 'unreadable-string'>;
+  /** How to rewrite the locator by hand. */
+  hint?: string;
+}
+
+export interface Ignored {
+  status: 'ignored';
+  reason: Reason<'other-platform' | 'not-xpath' | 'already-converted'>;
+  hint?: string;
+}
+
+export type ConvertResult =
+  | (Converted & {
+      /** The first element is still the right one, so the locator is exact in a findElement call. */
+      findElement: boolean;
+    })
+  | Unsupported
+  | Ignored;
 
 export interface ConvertOptions {
   /**
-   * Run the optimizer pass instead of plain validation: merges sibling
-   * predicates, drops a type test the step already names, simplifies one-value
-   * `IN` sets and puts cheap AND conditions first (e.g. `label CONTAINS "x" AND
-   * enabled == true` becomes `enabled == true AND label CONTAINS "x"`). It does
-   * not change what `==` means: `name == "a*"` stays an exact match.
-   * Default: `false`. The CLI always runs the optimizer; pass
-   * `{ optimize: true }` to get the same output from the library.
+   * Run the optimizer: merges sibling predicates, drops a type test the step already names, simplifies one-value `IN`
+   * sets and puts cheap AND conditions first. The elements found stay the same. Default: true, as in the scanner.
    */
   optimize?: boolean;
+  /**
+   * The XPath is text cut out of a source file: its escapes (`\\"`, `\\u2022`) are kept for the host language. Default:
+   * false, the plain value, where a backslash is a character.
+   */
+  source?: boolean;
 }
 
-export interface ConvertResult {
-  /** The converted class chain on success, or the original input when skipped. */
-  locator: string;
-  status: Status;
-  /** Why the input was skipped; set on every skip, absent on success. */
-  reason?: string | null;
-  /**
-   * Set on a successful conversion that may still select a different element:
-   * a grouped position `(//X)[n]`, which WDA counts breadth-first.
-   */
-  warning?: string;
-}
+/** Convert one iOS XPath to a class chain. */
+export function convert(xpath: string, opts?: ConvertOptions): ConvertResult;
 
 export interface ValidateResult {
   valid: boolean;
-  /** The healed `-ios class chain:` string when `valid`, otherwise `null`. */
+  /** The repaired `-ios class chain:` string when `valid`, otherwise `null`. */
   fixedLocator: string | null;
   /** Diagnostic message on failure, otherwise `null`. */
   reason: string | null;
 }
 
-/** Convert a single iOS XPath locator to an iOS Class Chain. */
-export function convertXpathToClassChain(xpath: string, opts?: ConvertOptions): ConvertResult;
-
-/** Validate and auto-heal an existing `-ios class chain:` string. */
+/** Check and repair an existing `-ios class chain:` string. The scanner does not do this. */
 export function validateAndFixClassChain(classChain: string): ValidateResult;
 
-/** Apply all optimizer rules to an existing class chain until it stabilises. */
-export function optimizeClassChain(chain: string): ValidateResult;
+/** The same with the optimizer, until the chain no longer changes. */
+export function optimizeClassChain(classChain: string): ValidateResult;
 
-/** Split an XPath into separator/node tokens, respecting brackets and quotes. */
-export function tokenizeXpath(xpath: string): string[];
-
-/** Heuristic gate: does this raw string look like an iOS locator worth touching? */
-export function isLikelyIosLocator(str: string): boolean;
-
-export interface ParsedFlags {
-  positionals: string[];
-  /** Flags that are not recognised. Non-empty means the CLI should refuse to run. */
-  unknown: string[];
-  help: boolean;
-  version: boolean;
-  json: boolean;
-  quiet: boolean;
-  dryRun: boolean;
-  optimize: boolean;
+export interface Edit {
+  /** The new literal with its quotes. */
+  string: string;
+  /** Present when the strategy call changes too. */
+  call?: { from: string; to: string };
 }
 
-/** Parse CLI argv (without `node`/script) into the flag object the CLI uses. */
-export function parseFlags(argv: string[]): ParsedFlags;
+export type Blocked = Reason<'no-call' | 'call-not-supported' | 'client-not-supported' | 'string-not-writable' | 'needs-loose'>;
 
-export interface ScanStats {
-  filesScanned: number;
-  locatorsFound: number;
-  locatorsUpdated: number;
-  /** Updated locators that carry a `warning` (grouped positions). */
-  warnings: number;
-  skipped: {
-    android: number;
-    /** Locators passed to an explicit XPath strategy (`AppiumBy.xpath(…)`, `(By.XPATH, …)`), left untouched. */
-    xpathStrategy: number;
-    /** Converted, but no strategy call around the string (outside JS/TS), left untouched. */
-    unknownStrategy: number;
-    validationFailed: number;
-    unsupportedLogic: number;
-    notXpath: number;
-    noChangeNeeded: number;
-  };
-}
-
-export interface ScanRecord {
+export interface RecordBase {
   /** Path relative to the scan root, with `/` separators on every platform. */
   file: string;
-  changed: boolean;
-  /** The locator as found in the file. */
-  old: string;
-  /** The rewritten locator; present only when `changed`. */
-  new?: string;
-  status: Status;
-  reason: string | null;
-  /** The conversion's `warning`; present only when `changed` or with `classChain`. */
-  warning?: string | null;
-  /** The class chain that was not written, without the `-ios class chain:` prefix; present only on `skipped_unknown_strategy`. */
-  classChain?: string;
+  /** From 1. */
+  line: number;
+  /** The locator as written in the file. */
+  xpath: string;
 }
 
-/** One locator found by `scanText`: a `ScanRecord` without the file. */
-export type ScanTextRecord = Omit<ScanRecord, 'file'>;
+/** One locator found in a file. An exact or close one has either `edit` or `blocked`. */
+export type ScanRecord = RecordBase & (
+  | (Converted & {
+      /** The search the locator is used in (`findElement`, `find_elements`, `$`), when known. */
+      call?: string;
+    } & ({ edit: Edit; blocked?: undefined } | { blocked: Blocked; edit?: undefined }))
+  | Unsupported
+  | Ignored
+);
 
-export interface ScanTextResult {
-  /** The text with the converted locators; equal to the input when nothing changed. */
-  content: string;
-  /** One entry per locator found, in file order. Android locators are counted in `stats` only. */
-  records: ScanTextRecord[];
-  stats: ScanStats;
+export interface ScanOptions {
+  /** Also change close locators; by default only exact ones are changed. */
+  loose?: boolean;
 }
 
-/**
- * The scanner's core, with no file system and no console: finds the locator literals in
- * `content` and converts them. `ext` ('.java', '.js', …) picks the XPath-strategy markers, so a
- * string passed to `AppiumBy.xpath(…)` is left alone and reported. `stats` is updated in place
- * (a fresh one by default).
- */
-export function scanText(content: string, ext: string, opts?: ConvertOptions, stats?: ScanStats): ScanTextResult;
+/** Scan one source text. `ext` is the file extension with the dot; `output` is the text after the changes. */
+export function scanText(content: string, ext: string, opts?: ScanOptions & { file?: string }): { records: ScanRecord[]; output: string };
 
-/** A zeroed `ScanStats`. */
-export function makeStats(): ScanStats;
-
-/** Calls `callback` with the path of every regular file under `dir`; symlinks are not followed. */
-export function walkDir(dir: string, callback: (filePath: string) => void): void;
-
-/**
- * Scan one file and, unless `opts.dryRun`, rewrite it in place (through a temporary file and a
- * rename). Appends to `records` and updates `stats`; prints a diff unless `opts.quiet`.
- */
-export function processFile(
-  filePath: string,
-  opts: { dryRun?: boolean; quiet?: boolean; optimize?: boolean; rootDir?: string },
-  records: ScanRecord[],
-  stats: ScanStats,
-): void;
-
-export interface MainResult {
-  stats: ScanStats;
+export interface Report {
+  format: 1;
+  tool: 'xpath-to-class-chain';
+  version: string;
+  mode: 'preview' | 'write';
+  options: { loose: boolean };
+  /** Files read. */
+  files: number;
+  summary: { exact: number; close: number; unsupported: number; ignored: number; edits: number; blocked: number };
   records: ScanRecord[];
+  /** Files and folders that could not be read or written; the CLI exits 2. */
+  errors: { file: string; error: string }[];
 }
 
-/**
- * Scan `targetDir` and convert every locator found. Honours `opts.dryRun`;
- * exits the process on an unusable target directory.
- */
-export function main(targetDir: string | undefined, opts: ParsedFlags): MainResult;
-
-/**
- * Frozen map of status string constants. Keys are declared literally so a typo
- * such as `STATUS.SUCESS` is a compile error rather than `undefined`.
- */
-export const STATUS: Readonly<{
-  SUCCESS: 'success';
-  SKIPPED_NOT_XPATH: 'skipped_not_xpath';
-  SKIPPED_ANDROID: 'skipped_android';
-  SKIPPED_XPATH_STRATEGY: 'skipped_xpath_strategy';
-  SKIPPED_UNKNOWN_STRATEGY: 'skipped_unknown_strategy';
-  SKIPPED_UNSUPPORTED_LOGIC: 'skipped_unsupported_logic';
-  SKIPPED_VALIDATION_FAILED: 'skipped_validation_failed';
-  SKIPPED_NO_CHANGE: 'skipped_no_change';
-}>;
+/** Scan a file or a folder. Writes nothing unless `write` is true. */
+export function scanPath(path: string, opts?: ScanOptions & { write?: boolean }): Report;

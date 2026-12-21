@@ -10,9 +10,9 @@ const ci = args.indexOf('--chain'); const manual = ci >= 0 ? args.splice(ci, 2)[
 const [xpath, ...pages] = args;
 if (!xpath || !pages.length) { console.error("usage: node check.js '<xpath>' page.xml [...] [--chain '<chain>']"); process.exit(2); }
 
-const r = m.convertXpathToClassChain(xpath, { optimize: true });
-console.log('converter:', r.status, r.locator || r.reason || '');
-const chain = manual || (r.status === 'success' ? r.locator.replace(/^-ios class chain:/, '') : null);
+const r = m.convert(xpath);
+console.log('converter:', r.status, r.locator || r.reason.message, (r.warnings || []).join('; '));
+const chain = manual || r.locator || null;
 const cases = pages.map(p => ({ id: p, xml: fs.readFileSync(p, 'utf8'), xpath, ...(chain ? { chain } : {}) }));
 fs.writeFileSync(out('check.json'), JSON.stringify(cases));
 let diff = 0;

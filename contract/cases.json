@@ -1,0 +1,16 @@
+{
+  "about": "Every converter gives these results. {own}: an element class of its platform; {other}: one of the other platform; {attr}: an attribute it converts exactly. `loose` is false unless given. `close` cases differ by target language and are tested in each repository.",
+  "cases": [
+    { "name": "Java constant", "ext": ".java", "source": "String s = \"//{own}[@{attr}='OK']\";", "status": "exact", "blocked": "no-call" },
+    { "name": "Python constant", "ext": ".py", "source": "S = \"//{own}[@{attr}='OK']\"", "status": "exact", "blocked": "no-call" },
+    { "name": "JSON value", "ext": ".json", "source": "{ \"s\": \"//{own}[@{attr}='OK']\" }", "status": "exact", "blocked": "no-call" },
+    { "name": "Java call", "ext": ".java", "source": "import io.appium.java_client.AppiumBy;\nclass A { void t() { driver.findElement(AppiumBy.xpath(\"//{own}[@{attr}='OK']\")); } }", "status": "exact", "edit": true },
+    { "name": "Python call", "ext": ".py", "source": "driver.find_element(AppiumBy.XPATH, \"//{own}[@{attr}='OK']\")", "status": "exact", "edit": true },
+    { "name": "Selenium @FindBy", "ext": ".java", "source": "@FindBy(xpath = \"//{own}[@{attr}='OK']\")\nWebElement e;", "status": "exact", "blocked": "call-not-supported" },
+    { "name": "Selenium 3 method", "ext": ".java", "source": "driver.findElementByXPath(\"//{own}[@{attr}='OK']\");", "status": "exact", "blocked": "call-not-supported" },
+    { "name": "other platform", "ext": ".java", "source": "driver.findElement(AppiumBy.xpath(\"//{other}\"));", "status": "ignored", "reason": "other-platform" },
+    { "name": "count()", "ext": ".java", "source": "driver.findElement(AppiumBy.xpath(\"//{own}[count(*)=2]\"));", "status": "unsupported", "reason": "no-equivalent" },
+    { "name": "joined with a variable", "ext": ".java", "source": "driver.findElement(AppiumBy.xpath(\"//{own}[@{attr}='OK']\" + rest));", "status": "unsupported", "reason": "unreadable-string" },
+    { "name": "URL", "ext": ".java", "source": "String s = \"//cdn.example.com/lib.js\";", "records": 0 }
+  ]
+}

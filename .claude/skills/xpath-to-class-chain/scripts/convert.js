@@ -8,9 +8,9 @@
 //   node convert.js --stdin < locators.txt  same, from stdin
 //   node convert.js --scan ./src            source files, as the main CLI sees them
 //
-// Exit codes: 0 report printed, 2 bad usage, 3 engine not found or too old for --scan (the skill then
+// Exit codes: 0 report printed, 2 bad usage, 3 engine not found or older than 2.0 (the skill then
 // falls back to the rules in references/class-chain-rules.md).
-const { existsSync, readFileSync, statSync } = require('fs');
+const { existsSync, readFileSync } = require('fs');
 const { dirname, join, resolve } = require('path');
 
 const USAGE = `Usage: convert.js [--file <list> | --stdin | --scan <file-or-dir>] [locator ...]`;
@@ -53,47 +53,12 @@ function unquote(s) {
   return t;
 }
 
+// convert() as it is (contract/README.md in the repository). A class chain is repaired or optimized instead: `repaired`
+// is the new one, or the same when there is nothing to change.
 function convertOne(input, lib) {
-  const { STATUS, convertXpathToClassChain, optimizeClassChain } = lib;
-  const entry = { input };
-  if (input.startsWith('-ios class chain:')) {
-    const v = optimizeClassChain(input);
-    if (!v.valid) return { ...entry, status: STATUS.SKIPPED_VALIDATION_FAILED, reason: v.reason };
-    if (v.fixedLocator === input) return { ...entry, status: STATUS.SKIPPED_NO_CHANGE, chain: input };
-    return { ...entry, status: STATUS.SUCCESS, chain: v.fixedLocator, note: 'existing class chain, fixed or optimized' };
-  }
-  if (!input.startsWith('//') && !input.startsWith('(//')) {
-    return { ...entry, status: STATUS.SKIPPED_NOT_XPATH, reason: 'not an XPath starting with // or (//' };
-  }
-  if (input.replace(/(['"`])(?:\\.|(?!\1)[^\\])*\1/g, '""').includes('android.')) {
-    return { ...entry, status: STATUS.SKIPPED_ANDROID, reason: 'Android locator' };
-  }
-  const r = convertXpathToClassChain(input, { optimize: true });
-  const out = { ...entry, status: r.status };
-  if (r.status === STATUS.SUCCESS) out.chain = r.locator;
-  if (r.reason) out.reason = r.reason;
-  else if (r.status !== STATUS.SUCCESS) out.reason = 'no exact class chain form (see references/class-chain-rules.md)';
-  if (r.warning) out.warning = r.warning;
-  return out;
-}
-
-function scan(target, lib) {
-  const records = [];
-  const stats = lib.makeStats();
-  const opts = { dryRun: true, quiet: true, optimize: true };
-  if (statSync(target).isDirectory()) {
-    lib.walkDir(target, f => lib.processFile(f, { ...opts, rootDir: target }, records, stats));
-  } else {
-    lib.processFile(target, { ...opts, rootDir: dirname(target) }, records, stats);
-  }
-  return records.map(r => {
-    const out = { file: r.file, input: r.old, status: r.status };
-    if (r.changed) out.chain = r.new;
-    else if (r.classChain) out.chain = r.classChain;
-    if (r.reason) out.reason = r.reason;
-    if (r.warning) out.warning = r.warning;
-    return out;
-  });
+  if (!input.startsWith('-ios class chain:')) return { input, ...lib.convert(input) };
+  const v = lib.optimizeClassChain(input);
+  return { input, ...lib.convert(input), ...(v.valid ? { repaired: v.fixedLocator } : { problem: v.reason }) };
 }
 
 function main(argv) {
@@ -128,26 +93,22 @@ function main(argv) {
     return 3;
   }
   const lib = require(join(engine.root, 'xpath-to-class-chain.js'));
+  if (!lib.convert) {
+    console.error(`The skill needs xpath-to-class-chain 2.0 or newer, found ${engine.version} (${engine.root}). Update it: npm i -g xpath-to-class-chain`);
+    return 3;
+  }
 
   const results = inputs.map(i => convertOne(i, lib));
   if (scanTarget) {
     const target = resolve(scanTarget);
     if (!existsSync(target)) { console.error(`Not found: ${target}`); return 2; }
-    if (!lib.processFile) {
-      console.error(`--scan needs a newer engine than ${engine.version} (${engine.root}). Update it: npm i -g xpath-to-class-chain`);
-      return 3;
-    }
-    results.push(...scan(target, lib));
+    const report = lib.scanPath(target);
+    results.push(...report.records.map(({ xpath, ...r }) => ({ input: xpath, ...r })));
+    for (const e of report.errors) console.error(`Not processed: ${e.file}: ${e.error}`);
   }
 
-  const summary = { total: results.length, converted: 0, withWarning: 0, unchanged: 0, skipped: 0 };
-  for (const r of results) {
-    if (r.status === lib.STATUS.SUCCESS) {
-      summary.converted++;
-      if (r.warning) summary.withWarning++;
-    } else if (r.status === lib.STATUS.SKIPPED_NO_CHANGE) summary.unchanged++;
-    else summary.skipped++;
-  }
+  const summary = { total: results.length };
+  for (const status of ['exact', 'close', 'unsupported', 'ignored']) summary[status] = results.filter(r => r.status === status).length;
   console.log(JSON.stringify({ engine: { source: engine.source, version: engine.version, root: engine.root }, summary, results }, null, 2));
   return 0;
 }

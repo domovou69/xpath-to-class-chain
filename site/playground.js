@@ -3,31 +3,22 @@
 (function (root) {
   'use strict';
 
-  // kind: exact (no warning), close (converted with a warning), skip (no class chain).
-  // The converter runs twice: without and with the optimizer (the CLI always uses it, the
-  // library only with { optimize: true }). `optimize` picks which result is shown;
-  // `optimizable` says whether the optimizer changes the chain, so the page can tell.
-  function convertLines(text, convert, STATUS, optimize) {
+  // The results of convert() (contract/README.md) with the XPath.
+  // The converter runs twice: without and with the optimizer (the command line and the library
+  // run it by default). `optimize` picks which result is shown; `optimizable` says whether the
+  // optimizer changes the chain, so the page can tell.
+  function convertLines(text, convert, optimize) {
     return String(text).split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(xpath => {
-      const plain = convert(xpath);
-      const opt = convert(xpath, { optimize: true });
-      const r = optimize ? opt : plain;
-      const ok = r.status === STATUS.SUCCESS;
-      return {
-        xpath,
-        kind: !ok ? 'skip' : r.warning ? 'close' : 'exact',
-        locator: ok ? r.locator : null,
-        warning: r.warning || null,
-        reason: ok ? null : r.reason || r.status,
-        optimizable: opt.status === STATUS.SUCCESS && opt.locator !== plain.locator,
-      };
+      const plain = convert(xpath, { optimize: false });
+      const opt = convert(xpath);
+      return { xpath, ...(optimize ? opt : plain), optimizable: opt.locator !== plain.locator };
     });
   }
 
   const EXAMPLES = [
     { label: 'exact', text: '//XCUIElementTypeStaticText[@name="Order total"]\n//*[contains(@type,"XCUIElementTypeButton") and contains(@label,"Add to cart")]\n//XCUIElementTypeButton[contains(@label, "Add to cart") and @enabled="true"]' },
     { label: 'close', text: '(//XCUIElementTypeButton[@name="product.addToCart"])[2]' },
-    { label: 'skip', text: '//*[@name="Total:"]/following-sibling::*[1]\n//XCUIElementTypeButton[normalize-space(@label)="Pay"]' },
+    { label: 'unsupported', text: '//*[@name="Total:"]/following-sibling::*[1]\n//XCUIElementTypeButton[normalize-space(@label)="Pay"]' },
   ];
 
   const api = { convertLines, EXAMPLES };
@@ -42,7 +33,6 @@
     if (text != null) e.textContent = text;
     return e;
   };
-  const LABEL = { exact: 'exact', close: 'close', skip: 'skipped' };
 
   function copy(text, btn) {
     const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1200); };
@@ -63,9 +53,9 @@
   }
 
   function card(r, optimize) {
-    const c = el('article', 'card ' + r.kind);
+    const c = el('article', 'card ' + r.status);
     const head = el('div', 'head');
-    head.append(el('span', 'badge ' + r.kind, LABEL[r.kind]), el('code', 'xp', r.xpath));
+    head.append(el('span', 'badge ' + r.status, r.status), el('code', 'xp', r.xpath));
     c.append(head);
     if (r.locator) {
       const row = el('div', 'out');
@@ -81,18 +71,17 @@
       note.append(tag);
       c.append(note);
     }
-    if (r.warning) c.append(el('p', 'note', 'Warning: ' + r.warning));
-    if (r.reason) c.append(el('p', 'note', 'Skipped: ' + r.reason));
+    for (const w of r.warnings || []) c.append(el('p', 'note', 'Warning: ' + w));
+    if (r.reason) c.append(el('p', 'note', 'Reason: ' + r.reason.message));
     return c;
   }
 
   function render() {
-    const { convertXpathToClassChain, STATUS } = root.XpathToClassChain;
     const optimize = $('optimize').checked;
-    const results = convertLines($('input').value, convertXpathToClassChain, STATUS, optimize);
+    const results = convertLines($('input').value, root.XpathToClassChain.convert, optimize);
     $('results').replaceChildren(...results.map(r => card(r, optimize)));
     $('summary').textContent = results.length
-      ? ['exact', 'close', 'skip'].map(k => results.filter(r => r.kind === k).length + ' ' + LABEL[k]).join(' · ')
+      ? ['exact', 'close', 'unsupported', 'ignored'].map(k => results.filter(r => r.status === k).length + ' ' + k).join(' · ')
       : 'Enter one XPath per line.';
   }
 

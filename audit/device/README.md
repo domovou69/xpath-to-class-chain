@@ -168,7 +168,7 @@ A case may list `candidates`: each is looked up after the converter's chain and 
 The screen is chosen by a launch argument (`-screen <name>` via `appium:processArguments`), so the harness never navigates. One session per screen; after launch the harness waits until two page sources in a row are identical.
 
 For each case:
-1. Convert with the library from the repository root (`convertXpathToClassChain(xpath, { optimize: true })`). A corpus case keeps its JS quote and `${…}` text: it is converted as raw source text, as the scanner does, then both the XPath and the chain are turned into the runtime strings the driver receives (`../harness/runtime.js`, the same code the mini-WDA harness uses).
+1. Convert with the library from the repository root (`convert(xpath, { source: true })`). A corpus case keeps its JS quote and `${…}` text: it is converted as raw source text, as the scanner does, then both the XPath and the chain are turned into the runtime strings the driver receives (`../harness/runtime.js`, the same code the mini-WDA harness uses).
 2. `findElements` by XPath and by `-ios class chain`, and fingerprint each hit as `type|name|label|value|rect`, in the order returned.
 3. If Phase 1 has a hand-written chain that differs from the converter's output (GAP, DRIFT), run it as well (`expected`).
 4. Time both lookups (below).

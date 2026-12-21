@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const { ROOT, EMU, out } = require('./paths');
 const m = require(path.join(ROOT, 'xpath-to-class-chain'));
+const { tokenizeXpath } = require(path.join(ROOT, 'lib/converter'));
 const { interpolations, scannerEscape, toRuntime } = require('./runtime');
 const TRIALS = +(process.env.TRIALS || 150);
 
@@ -31,7 +32,7 @@ function spineOf(xp) {
   let src = xp.trim();
   const g = src.match(/^\((.*)\)\[[^\]]+\]$/s); if (g) src = g[1];
   if (/\|/.test(src.replace(/"[^"]*"|'[^']*'/g, ''))) return null;
-  const toks = m.tokenizeXpath(src).filter(t => t.length > 0);
+  const toks = tokenizeXpath(src).filter(t => t.length > 0);
   const steps = []; let deep = false;
   for (const t of toks) {
     if (t === '//') { deep = true; continue; }
@@ -104,19 +105,19 @@ function main() {
   for (const x of corpus) {
     if (!['xpath', 'xpath-dynamic', 'xpath-mixed-classchain'].includes(x.kind)) continue;
     if (only && !only.has(x.id)) continue;
-    const r = process.env.GAPS ? (require('./gapexpected')[x.id] ? { status: 'success', locator: require('./gapexpected')[x.id] } : { status: 'skip' }) : m.convertXpathToClassChain(x.source, { optimize: true });
-    if (r.status !== 'success') continue;
+    const locator = process.env.GAPS ? require('./gapexpected')[x.id] : m.convert(x.source, { source: true }).locator;
+    if (!locator) continue;
     const variants = [substFor(x.source)];
     if ([...variants[0].values()].includes('true')) variants.push(new Map([...variants[0]].map(([a, b]) => [a, b === 'true' ? 'false' : b])));
     if ([...variants[0].values()].includes('2')) variants.push(new Map([...variants[0]].map(([a, b]) => [a, b === '2' ? '1' : b])));
     variants.forEach((subst, vi) => {
       const xp = toRuntime(x.source, x.quote, subst);
-      const chainRaw = scannerEscape(r.locator, x.quote);
+      const chainRaw = scannerEscape(locator, x.quote);
       const chain = toRuntime(chainRaw, x.quote, subst).replace(/^-ios class chain:/, '');
       const lits = literals(xp);
       const types = [...new Set([...(xp.match(/XCUIElementType[A-Za-z]+/g) || []), 'XCUIElementTypeOther', 'XCUIElementTypeStaticText', 'XCUIElementTypeButton', 'XCUIElementTypeWindow'])].filter(t => t !== 'XCUIElementTypeApplication');
       const key = `${x.id}~${vi}`;
-      meta[key] = { id: x.id, xpath: xp, chain, out: r.locator };
+      meta[key] = { id: x.id, xpath: xp, chain, out: locator };
       const spine = process.env.PLANT ? spineOf(xp) : null;
       if (process.env.PLANT && !spine) return;
       for (let t = 0; t < TRIALS; t++) cases.push({ id: `${key}~${t}`, xml: genTree(lits, types, process.env.DIRECTED ? pairsOf(xp) : null, spine), xpath: xp, chain });

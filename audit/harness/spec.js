@@ -34,8 +34,8 @@ function genTree(xp) {
 const runCases = [], rows = [];
 for (const c of cases) {
   const subst = new Map(Object.entries(c.tmpl || {}));
-  const r = m.convertXpathToClassChain(c.xpath, { optimize: true });
-  const row = { ...c, status: r.status, actual: r.status === 'success' ? r.locator.replace(/^-ios class chain:/, '') : null };
+  const r = m.convert(c.xpath, { source: true });
+  const row = { ...c, status: r.status, actual: r.locator ?? null };
   const xp = substitute(c.xpath, subst);
   const exp = typeof c.expected === 'string' ? substitute(c.expected, subst) : null;
   const act = row.actual ? substitute(row.actual, subst) : null;

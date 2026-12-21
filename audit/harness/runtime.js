@@ -21,7 +21,7 @@ function unescapeJs(s) {
     return { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0', '\n': '' }[e] ?? e;
   });
 }
-// Mirrors lib/scanner.js:248-249 (quote re-escaping when writing back)
+// A chain converted from source text (`convert(x, { source: true })`) back in its quotes
 function scannerEscape(loc, quote) {
   if (quote === '`') return loc.replace(/(?<!\\)`/g, '\\`');
   if (quote === "'") return loc.replace(/(?<!\\)'/g, "\\'");

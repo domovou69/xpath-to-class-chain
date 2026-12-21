@@ -15,7 +15,7 @@ const EMU = process.env.EMU || path.join(ROOT, 'audit/harness/out/wdaemu');
 const OUT = path.join(HERE, 'out');
 const RESULT = process.argv.includes('--out') ? process.argv[process.argv.indexOf('--out') + 1] : path.join(HERE, 'results.json');
 const { convertXPathToOptimizedSelector } = await import(path.join(OUT, 'optimizer.mjs'));
-const { convertXpathToClassChain } = require(path.join(ROOT, 'xpath-to-class-chain'));
+const { convert } = require(path.join(ROOT, 'xpath-to-class-chain'));
 const { scannerEscape, toRuntime } = require(path.join(ROOT, 'audit/harness/runtime'));
 
 // case file → the device run with its recorded runtime XPath, chain and outcome
@@ -34,10 +34,10 @@ const TREE = Object.fromEntries(SCREENS.map(s => [s, unwrap(XML[s])]));
 
 // the converter's current chain, the way audit/device/run.js prepares it (runtime string, no `-ios class chain:`)
 function converterChain(k) {
-  const conv = convertXpathToClassChain(k.xpath, { optimize: true });
-  if (conv.status !== 'success') return null;
+  const conv = convert(k.xpath, { source: true });
+  if (!conv.locator) return null;
   const rt = s => k.quote ? toRuntime(s, k.quote, new Map(Object.entries(k.subst || {}))) : s;
-  return rt(scannerEscape(conv.locator, k.quote)).replace(/^-ios class chain:/, '');
+  return rt(scannerEscape(conv.locator, k.quote));
 }
 
 // An optimizer selector as a class chain body mini-WDA can run.

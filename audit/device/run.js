@@ -30,7 +30,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const HERE = __dirname, ROOT = path.resolve(HERE, '../..');
-const { convertXpathToClassChain } = require(ROOT);
+const { convert } = require(ROOT);
 const { scannerEscape, toRuntime } = require(path.join(ROOT, 'audit/harness/runtime'));
 
 const ENV = JSON.parse(fs.readFileSync(path.join(HERE, 'env.json'), 'utf8'));
@@ -184,10 +184,10 @@ function outcome(x, c, converted, dead) {
 // scanner converts source text, and both sides are then turned into the runtime strings the driver
 // receives. Without a quote it is the API input as is.
 function prepare(k) {
-  const conv = convertXpathToClassChain(k.xpath, { optimize: true });
+  const conv = convert(k.xpath, { source: true });
   const rt = s => k.quote ? toRuntime(s, k.quote, new Map(Object.entries(k.subst || {}))) : s;
-  const converted = conv.status === 'success';
-  const chain = converted ? rt(scannerEscape(conv.locator, k.quote)).replace(/^-ios class chain:/, '') : null;
+  const converted = !!conv.locator;
+  const chain = converted ? rt(scannerEscape(conv.locator, k.quote)) : null;
   const expected = k.expectedChain ? rt(scannerEscape(k.expectedChain, k.quote)) : null;
   // candidates: more hand-written chains to run against the same XPath (Phase 5 C1: the forms models emit)
   const candidates = (k.candidates || []).map(c => rt(scannerEscape(c, k.quote)));
@@ -216,7 +216,7 @@ async function runCase(s, k, n = 0) {
     candidates.push({ chain, outcome: outcome(x, e, true, k.dead), hits: e.error ? { error: e.error } : e.fps });
   }
   return { id: k.id, variant: k.variant, screen: k.screen, verdict: k.verdict, xpath: p.xpath, chain: p.chain, status: p.conv.status,
-    reason: p.converted ? undefined : p.conv.reason, outcome: out,
+    reason: p.converted ? undefined : p.conv.reason.message, outcome: out,
     xpathHits: x.error ? { error: x.error } : x.fps, chainHits: c ? (c.error ? { error: c.error } : c.fps) : null, expected,
     candidates: candidates.length ? candidates : undefined, timing };
 }
@@ -307,7 +307,7 @@ function compareRuns(a, b) {
 //   GAP           → XPATH_ONLY, and the hand-written chain EQUAL
 //   CORRECT-SKIP  → skipped (XPATH_ONLY, DEAD, XPATH_ERROR), and no hand-written chain proven EQUAL
 function agrees(r, verdict) {
-  const diff = ['SET_DIFFERS', 'FIRST_DIFFERS', 'CC_ERROR'].includes(r.outcome), skipped = r.status !== 'success';
+  const diff = ['SET_DIFFERS', 'FIRST_DIFFERS', 'CC_ERROR'].includes(r.outcome), skipped = !r.chain;
   const exp = r.expected && r.expected.outcome;
   switch (verdict) {
     case 'CORRECT': return r.outcome === 'EQUAL' ? 'agrees' : 'DISAGREES';

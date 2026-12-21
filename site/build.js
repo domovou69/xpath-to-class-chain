@@ -5,8 +5,8 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, '_site');
-// Everything convertXpathToClassChain needs. scanner.js and strategy.js use fs/Buffer and stay out.
-const MODULES = ['status', 'predicates', 'elementTypes', 'lexer', 'validator', 'optimizer', 'converter'];
+// Everything convert() needs.
+const MODULES = ['predicates', 'elementTypes', 'lexer', 'validator', 'optimizer', 'converter'];
 
 function bundle() {
   const defs = MODULES.map(name => {
@@ -27,7 +27,7 @@ function load(id) {
   }
   return cache[id].exports;
 }
-root.XpathToClassChain = { convertXpathToClassChain: load('./converter').convertXpathToClassChain, STATUS: load('./status') };
+root.XpathToClassChain = { convert: load('./converter').convert };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 `;
 }

@@ -10,6 +10,7 @@ const positional = require(P.out('positional.json'));
 const planted = require(P.out('planted-verdict.json'));
 const gapExp = require('./gapexpected');
 const spec = require(P.out('specresults.json'));
+const PREFIX = '-ios class chain:'; // the recorded chains have it
 const strip = s => s && s.replace(/^-ios class chain:/, '');
 
 const RC = {
@@ -86,10 +87,10 @@ const DEVICE_P7 = { G1816: 'P7-H2', G1818: 'P7-H2', G1817: 'P7-H1', G1819: 'P7-H
 const SKIP_REASON = s => /last\(\)/.test(s) ? 'grouped last(): document-order position; [-1] counts in XCTest query order (RC-D1)' : /\|/.test(s) ? 'union of different paths / page-level not()' : /following::/.test(s) ? 'following axis' : /sibling::/.test(s) ? 'sibling axis' : /parent::|\/\.\./.test(s) ? 'parent axis' : 'other';
 for (const x of corpus) {
   if (!['xpath', 'xpath-dynamic', 'xpath-mixed-classchain'].includes(x.kind)) continue;
-  const r = m.convertXpathToClassChain(x.source, { optimize: true });
-  const c = { id: x.id, xpath: x.source, expected: null, actual: r.status === 'success' ? r.locator : null, status: r.status, verdict: null, shape: shapeOf[x.id], category: 'corpus', note: '' , expressible: true, rootCause: null, documented: null };
+  const r = m.convert(x.source, { source: true });
+  const c = { id: x.id, xpath: x.source, expected: null, actual: r.locator ? PREFIX + r.locator : null, status: r.status, verdict: null, shape: shapeOf[x.id], category: 'corpus', note: '' , expressible: true, rootCause: null, documented: null };
   const variants = Object.entries(fuzz).filter(([k]) => k.split('~')[0] === x.id).map(([, b]) => b);
-  if (r.status === 'success') {
+  if (r.locator) {
     const outs = variants.map(v => v.outcome);
     if (CORPUS_WRONG[x.id] && outs.includes('CC_ERROR')) {
       const [rc, expr, exp] = CORPUS_WRONG[x.id];
@@ -122,7 +123,7 @@ for (const x of corpus) {
           : p ? ` (no match in random or planted trees: the attribute it tests is not generated${DEVICE_P7[x.id] ? '' : '; device check'})`
           : hits === 0 ? ' (needs 10 matches; same shape verified on siblings)' : '';
         const dev = DEVICE_P7[x.id] ? `; device: EQUAL (Phase 7 stage 3, ${DEVICE_P7[x.id]}, audit/device/results-p7.json)` : '';
-        Object.assign(c, { verdict: 'CORRECT', expected: r.locator, note: `fuzz: ${variants.reduce((a, v) => a + v.trials, 0)} random page sources, equal set+first; min matching trials ${hits}${how}${dev}` });
+        Object.assign(c, { verdict: 'CORRECT', expected: PREFIX + r.locator, note: `fuzz: ${variants.reduce((a, v) => a + v.trials, 0)} random page sources, equal set+first; min matching trials ${hits}${how}${dev}` });
       }
     }
   } else if (gapExp[x.id]) {
@@ -170,15 +171,15 @@ for (const r of spec) {
   const faDiff = fa && (!Array.isArray(fa.chain) || JSON.stringify(fa.chain) !== JSON.stringify(fa.xpath));
   const holds = {
     CORRECT: () => actOut === 'EQUAL' && !faDiff,
-    GAP: () => r.status !== 'success' && e && e.outcome === 'EQUAL',
-    WRONG: () => r.status === 'success' && (actOut !== 'EQUAL' || faDiff),
-    DRIFT: () => r.status === 'success' && (actOut === 'SET_DIFFERS' || actOut === 'FIRST_DIFFERS' || faDiff),
-    'CORRECT-SKIP': () => r.status !== 'success',
+    GAP: () => !r.actual && e && e.outcome === 'EQUAL',
+    WRONG: () => r.actual && (actOut !== 'EQUAL' || faDiff),
+    DRIFT: () => r.actual && (actOut === 'SET_DIFFERS' || actOut === 'FIRST_DIFFERS' || faDiff),
+    'CORRECT-SKIP': () => !r.actual,
   };
   if (!verdict || !holds[verdict]()) {
     // baseline no longer holds (e.g. the converter was fixed): derive the verdict from the runs
     const was = verdict || 'new case';
-    if (r.status === 'success') [verdict, rc, doc] = actOut === 'EQUAL' && !faDiff ? ['CORRECT'] : ['WRONG', 'RC-NEW'];
+    if (r.actual) [verdict, rc, doc] = actOut === 'EQUAL' && !faDiff ? ['CORRECT'] : ['WRONG', 'RC-NEW'];
     else [verdict, rc, doc] = e && e.outcome === 'EQUAL' ? ['GAP'] : ['CORRECT-SKIP'];
     review.push(`${r.id}: baseline ${was}, runs now say ${verdict}${rc ? ' (classify root cause / DRIFT by hand)' : ''} — update SPEC`);
   }
@@ -189,10 +190,11 @@ for (const r of spec) {
   if (f) ev.push('fixture: ' + Object.entries(f).map(([k, v]) => `${k === 'FE' ? 'expected' : k === 'FA' ? 'actual' : 'xpath'} xpath=${JSON.stringify(v.xpath)} chain=${JSON.stringify(v.chain && v.chain.error ? 'ERROR' : v.chain)}`).join('; '));
   if (r.runXpathOnly) ev.push(`XPath-only hits in ${r.runXpathOnly.hits}/${r.runXpathOnly.trials} trials`);
   cases.push({ id: r.id, xpath: r.xpath, expected: typeof r.expected === 'string' ? r.expected : (r.expected.inexpressible ? 'INEXPRESSIBLE: ' + r.expected.inexpressible : 'SKIP: ' + r.expected.skip),
-    actual: r.actual ? '-ios class chain:' + r.actual : null, status: r.status, verdict, shape: r.xpath.replace(/"[^"]*"|'[^']*'/g, '"s"'), category: r.cat,
+    actual: r.actual ? PREFIX + r.actual : null, status: r.status, verdict, shape: r.xpath.replace(/"[^"]*"|'[^']*'/g, '"s"'), category: r.cat,
     note: [r.note, r.approx, ...ev].filter(Boolean).join(' | '), expressible: !NOT_EXPRESSIBLE.has(r.id) && !(r.approx && verdict === 'CORRECT-SKIP'), rootCause: rc || null, documented: doc ?? null });
 }
 // ---------- scanner contexts
+// recorded for the scanner before 2.0; what it does now: contexts.js prints it, test/scanner.test.js checks it
 const CTX = [
   ['CTX-codecept-pairs.js', 'convert ios values; android values untouched; file still parses', '10/10 ios converted, 10 android untouched, node --check OK', 'CORRECT', null],
   ['CTX-bare.js', 'convert; file still parses', '10/10 converted, node --check OK', 'CORRECT', null],

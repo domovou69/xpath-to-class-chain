@@ -42,9 +42,9 @@ const scored = new Set(['xpath', 'xpath-dynamic', 'xpath-mixed-classchain']);
 const groups = new Map();
 for (const x of corpus) {
   let r; const t0 = process.hrtime.bigint();
-  try { r = m.convertXpathToClassChain(x.source, { optimize: true }); } catch (e) { r = { status: 'CRASH', locator: String(e) }; }
+  try { r = m.convert(x.source, { source: true }); } catch (e) { r = { status: 'CRASH', locator: String(e) }; }
   const ms = Number(process.hrtime.bigint() - t0) / 1e6;
-  const key = (scored.has(x.kind) ? '' : '[OOS ' + x.kind + '] ') + shapeOf(x.source) + '  =>  ' + r.status;
+  const key = (scored.has(x.kind) ? '' : '[OOS ' + x.kind + '] ') + shapeOf(x.source) + '  =>  ' + (r.locator ? 'converted' : r.reason?.code ?? r.status);
   if (!groups.has(key)) groups.set(key, { key, kind: x.kind, status: r.status, ids: [], rep: x, out: r.locator, maxMs: 0 });
   const g = groups.get(key); g.ids.push(x.id); g.maxMs = Math.max(g.maxMs, ms);
 }
