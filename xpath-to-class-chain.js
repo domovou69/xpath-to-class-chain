@@ -71,9 +71,11 @@ function main(targetDir = DEFAULT_TARGET_DIR, opts) {
       .map(({ file, old, new: newLocator, warning }) => (warning ? { file, old, new: newLocator, warning } : { file, old, new: newLocator }));
     const skipped = records
       .filter(r => !r.changed && r.status !== STATUS.SKIPPED_NO_CHANGE)
-      .map(({ file, old, status, reason }) => {
+      .map(({ file, old, status, reason, classChain, warning }) => {
         const entry = { file, locator: old, status };
         if (reason) entry.reason = reason;
+        if (classChain) entry.classChain = classChain;
+        if (classChain && warning) entry.warning = warning;
         return entry;
       });
     const payload = { mode: opts.dryRun ? 'dry-run' : 'write', directory: fullPath, stats, updated, skipped };
@@ -94,6 +96,7 @@ function main(targetDir = DEFAULT_TARGET_DIR, opts) {
   console.log(`Total skipped:    ${stats.locatorsFound - stats.locatorsUpdated}`);
   console.log(`  android:        ${stats.skipped.android}`);
   console.log(`  xpath strategy: ${stats.skipped.xpathStrategy}`);
+  console.log(`  no strategy:    ${stats.skipped.unknownStrategy}`);
   console.log(`  validation:     ${stats.skipped.validationFailed}`);
   console.log(`  unsupported:    ${stats.skipped.unsupportedLogic}`);
   console.log(`  not xpath:      ${stats.skipped.notXpath}`);

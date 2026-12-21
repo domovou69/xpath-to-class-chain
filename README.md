@@ -49,6 +49,7 @@ Or try single XPaths in the [playground](https://domovou69.github.io/xpath-to-cl
 - **Skips** what has no exact class chain, with a reason: sibling, parent and following axes, unions of different paths, `normalize-space()`, numeric comparison on text, and more.
 - **Warns** where only an approximation exists, such as grouped positions `(//X)[n]`.
 - **Leaves alone** strings passed to an explicit XPath strategy (`AppiumBy.xpath("…")`, `@iOSXCUITFindBy(xpath = …)`, `find_element(AppiumBy.XPATH, …)`), because rewriting them would break the locator.
+- **Reports** strings with no call around them (a Java constant, a JSON or YAML value) with the chain ready, because the strategy is chosen where the string is used. In JS/TS such strings are rewritten: WebdriverIO and CodeceptJS read the strategy from the string.
 - **Optimizes** the chain: merges predicates, folds `concat()`, turns `lower-case(@label)="ok"` into `label ==[c] "ok"`.
 
 ## Results

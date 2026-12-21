@@ -8,6 +8,7 @@ export type Status =
   | 'skipped_not_xpath'
   | 'skipped_android'
   | 'skipped_xpath_strategy'
+  | 'skipped_unknown_strategy'
   | 'skipped_unsupported_logic'
   | 'skipped_validation_failed'
   | 'skipped_no_change';
@@ -86,6 +87,8 @@ export interface ScanStats {
     android: number;
     /** Locators passed to an explicit XPath strategy (`AppiumBy.xpath(…)`, `(By.XPATH, …)`), left untouched. */
     xpathStrategy: number;
+    /** Converted, but no strategy call around the string (outside JS/TS), left untouched. */
+    unknownStrategy: number;
     validationFailed: number;
     unsupportedLogic: number;
     notXpath: number;
@@ -103,8 +106,10 @@ export interface ScanRecord {
   new?: string;
   status: Status;
   reason: string | null;
-  /** The conversion's `warning`; present only when `changed`. */
+  /** The conversion's `warning`; present only when `changed` or with `classChain`. */
   warning?: string | null;
+  /** The class chain that was not written, without the `-ios class chain:` prefix; present only on `skipped_unknown_strategy`. */
+  classChain?: string;
 }
 
 /** One locator found by `scanText`: a `ScanRecord` without the file. */
@@ -163,6 +168,7 @@ export const STATUS: Readonly<{
   SKIPPED_NOT_XPATH: 'skipped_not_xpath';
   SKIPPED_ANDROID: 'skipped_android';
   SKIPPED_XPATH_STRATEGY: 'skipped_xpath_strategy';
+  SKIPPED_UNKNOWN_STRATEGY: 'skipped_unknown_strategy';
   SKIPPED_UNSUPPORTED_LOGIC: 'skipped_unsupported_logic';
   SKIPPED_VALIDATION_FAILED: 'skipped_validation_failed';
   SKIPPED_NO_CHANGE: 'skipped_no_change';

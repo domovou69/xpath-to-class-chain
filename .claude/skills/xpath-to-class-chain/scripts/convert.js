@@ -89,6 +89,7 @@ function scan(target, lib) {
   return records.map(r => {
     const out = { file: r.file, input: r.old, status: r.status };
     if (r.changed) out.chain = r.new;
+    else if (r.classChain) out.chain = r.classChain;
     if (r.reason) out.reason = r.reason;
     if (r.warning) out.warning = r.warning;
     return out;
