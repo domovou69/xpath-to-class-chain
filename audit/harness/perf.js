@@ -23,7 +23,7 @@ for (const [name, g] of Object.entries(gens)) {
   const t = [];
   for (const n of [250, 500, 1000, 2000]) {
     const s = g(n); const t0 = process.hrtime.bigint(); let err = null;
-    try { s.startsWith('-ios') ? m.optimizeClassChain(s) : m.convertXpathToClassChain(s, { optimize: true }); } catch (e) { err = e.message.slice(0, 60); }
+    try { s.startsWith('-ios') ? m.optimizeClassChain(s) : m.convert(s, { source: true }); } catch (e) { err = e.message.slice(0, 60); }
     t.push(Number(process.hrtime.bigint() - t0) / 1e6); if (err) rows.push(`${name} n=${n} EXCEPTION ${err}`);
   }
   rows.push(`${name.padEnd(14)} ms@250..2000: ${t.map(x => x.toFixed(1)).join(' / ')}  ratio(2000/1000)=${(t[3] / Math.max(t[2], 0.01)).toFixed(1)}`);

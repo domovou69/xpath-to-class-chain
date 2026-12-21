@@ -32,7 +32,7 @@ node check.js '<xpath>' page.xml --chain '**/XCUIElementTypeCell[`name == "x"`]'
 ## How a verdict is made
 
 ```
-XPath ──► convertXpathToClassChain (project code, unchanged) ──► class chain
+XPath ──► convert() (project code, unchanged) ──► class chain
   │                                                                  │
   └──────────────► mini-WDA (same page source) ◄─────────────────────┘
                    XPath result  vs  class chain result
@@ -62,7 +62,7 @@ Page sources are random trees built from each locator's own literals and element
 | `gapexpected.js` | Hand-written correct chains for corpus entries the tool skips |
 | `speccases.js` | Spec matrix A–H, R, X: XPath, correct chain (or why none exists), fixtures |
 | `spec.js` | Runs the spec matrix |
-| `contexts.js` | Runs the real CLI over a copy of `audit/corpus/contexts/`. Checks that chains parse, that nothing is rewritten inside an XPath-strategy call, and that each file still parses |
+| `contexts.js` | Runs the real CLI over a copy of `audit/corpus/contexts/`. Checks that chains parse, that no class chain is left inside an XPath-strategy call, and that each file still parses |
 | `perf.js` | Crash and super-linear-time probe |
 | `build.js` | Assigns verdicts, computes R / C / S, writes `out/coverage-cases.json`, diffs against the baseline |
 | `table.js`, `spectable.js` | Markdown tables for the report |

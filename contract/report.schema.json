@@ -1,0 +1,236 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/domovou69/xpath-to-android-class-chain/contract/report.schema.json",
+  "title": "Report of a locator converter",
+  "description": "What --json prints. The rules in words: README.md next to this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "tool", "version", "mode", "options", "files", "summary", "records", "errors"],
+  "properties": {
+    "format": { "const": 1 },
+    "tool": {
+      "enum": ["xpath-to-class-chain", "xpath-to-uiselector", "xpath-to-android-class-chain"]
+    },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+" },
+    "mode": {
+      "enum": ["preview", "write"]
+    },
+    "options": {
+      "type": "object",
+      "required": ["loose"],
+      "additionalProperties": { "type": "boolean" }
+    },
+    "files": { "type": "integer", "minimum": 0 },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exact", "close", "unsupported", "ignored", "edits", "blocked"],
+      "properties": {
+        "exact": { "$ref": "#/$defs/count" },
+        "close": { "$ref": "#/$defs/count" },
+        "unsupported": { "$ref": "#/$defs/count" },
+        "ignored": { "$ref": "#/$defs/count" },
+        "edits": { "$ref": "#/$defs/count" },
+        "blocked": { "$ref": "#/$defs/count" }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/record" }
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "error"],
+        "properties": {
+          "file": { "$ref": "#/$defs/text" },
+          "error": { "$ref": "#/$defs/text" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "text": { "type": "string", "minLength": 1 },
+    "locator": { "type": "string", "pattern": "^(?!-|android=)." },
+    "warnings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/text" }
+    },
+    "strategy": {
+      "enum": ["-ios class chain", "-android uiautomator", "-android class chain"]
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "$ref": "#/$defs/text" }
+      }
+    },
+    "outcome": {
+      "description": "The part that convert() and a record share: what happened to the locator.",
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["exact", "close", "unsupported", "ignored"]
+        },
+        "hint": { "$ref": "#/$defs/text" }
+      },
+      "oneOf": [
+        {
+          "required": ["strategy", "locator", "warnings"],
+          "properties": {
+            "status": { "const": "exact" },
+            "strategy": { "$ref": "#/$defs/strategy" },
+            "locator": { "$ref": "#/$defs/locator" },
+            "warnings": { "type": "array", "maxItems": 0 },
+            "reason": false
+          }
+        },
+        {
+          "required": ["strategy", "locator", "warnings"],
+          "properties": {
+            "status": { "const": "close" },
+            "strategy": { "$ref": "#/$defs/strategy" },
+            "locator": { "$ref": "#/$defs/locator" },
+            "warnings": { "$ref": "#/$defs/warnings", "minItems": 1 },
+            "reason": false
+          }
+        },
+        {
+          "required": ["reason"],
+          "properties": {
+            "status": { "const": "unsupported" },
+            "reason": {
+              "$ref": "#/$defs/reason",
+              "properties": {
+                "code": {
+                  "enum": ["no-equivalent", "invalid-xpath", "check-failed", "unreadable-string"]
+                }
+              }
+            },
+            "strategy": false,
+            "locator": false,
+            "warnings": false
+          }
+        },
+        {
+          "required": ["reason"],
+          "properties": {
+            "status": { "const": "ignored" },
+            "reason": {
+              "$ref": "#/$defs/reason",
+              "properties": {
+                "code": {
+                  "enum": ["other-platform", "not-xpath", "already-converted"]
+                }
+              }
+            },
+            "strategy": false,
+            "locator": false,
+            "warnings": false
+          }
+        }
+      ]
+    },
+    "convertResult": {
+      "description": "What convert(xpath) returns.",
+      "$ref": "#/$defs/outcome",
+      "properties": {
+        "status": true,
+        "strategy": true,
+        "locator": true,
+        "warnings": true,
+        "reason": true,
+        "hint": true,
+        "findElement": { "type": "boolean" }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "enum": ["exact", "close"]
+          }
+        }
+      },
+      "then": {
+        "required": ["findElement"]
+      },
+      "else": {
+        "properties": { "findElement": false }
+      },
+      "additionalProperties": false
+    },
+    "record": {
+      "description": "One locator found in a file.",
+      "$ref": "#/$defs/outcome",
+      "required": ["file", "line", "xpath"],
+      "properties": {
+        "status": true,
+        "strategy": true,
+        "locator": true,
+        "warnings": true,
+        "reason": true,
+        "hint": true,
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^\\\\]+$"
+        },
+        "line": { "type": "integer", "minimum": 1 },
+        "xpath": { "$ref": "#/$defs/text" },
+        "call": { "$ref": "#/$defs/text" },
+        "edit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["string"],
+          "properties": {
+            "string": { "$ref": "#/$defs/text" },
+            "call": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["from", "to"],
+              "properties": {
+                "from": { "$ref": "#/$defs/text" },
+                "to": { "$ref": "#/$defs/text" }
+              }
+            }
+          }
+        },
+        "blocked": {
+          "$ref": "#/$defs/reason",
+          "properties": {
+            "code": {
+              "enum": ["no-call", "call-not-supported", "client-not-supported", "string-not-writable", "needs-loose"]
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "enum": ["exact", "close"]
+          }
+        }
+      },
+      "then": {
+        "oneOf": [
+          {
+            "required": ["edit"]
+          },
+          {
+            "required": ["blocked"]
+          }
+        ]
+      },
+      "else": {
+        "properties": { "edit": false, "blocked": false }
+      },
+      "additionalProperties": false
+    }
+  }
+}

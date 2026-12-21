@@ -125,8 +125,8 @@ const EXCLUDED = {
 };
 const conv = {};
 for (const [id, k] of Object.entries(key)) {
-  const r = m.convertXpathToClassChain(k.xpath, { optimize: true });
-  conv[id] = r.status === 'success' ? { chain: r.locator.replace(PREFIX, '') } : { skip: true, reason: r.status };
+  const r = m.convert(k.xpath, { source: true });
+  conv[id] = r.locator ? { chain: r.locator } : { skip: true, reason: r.reason.code };
 }
 // DRIFT documented in the README earns half credit, as in build.js
 const DOC = Object.fromEntries(require(path.join(ROOT, 'audit/coverage-cases.json')).filter(c => c.verdict === 'DRIFT').map(c => [c.id, /DRIFT documented in README/.test(c.note)]));

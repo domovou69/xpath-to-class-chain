@@ -2,11 +2,17 @@
 // Exit code is non-zero on any failure. Cases use synthetic, app-neutral data
 // and cover the documented iOS Class Chain / NSPredicate conversion rules.
 // Add a row and re-run.
-const { convertXpathToClassChain, validateAndFixClassChain, optimizeClassChain, tokenizeXpath, isLikelyIosLocator, parseFlags } = require('./xpath-to-class-chain');
+// The scanner, the command line and the report are tested in test/.
+const { convert, validateAndFixClassChain, optimizeClassChain } = require('./xpath-to-class-chain');
+const { tokenizeXpath } = require('./lib/converter');
+const { isLikelyIosLocator } = require('./lib/scantext');
 const { checkChain, collapseWildcardTypes } = require('./lib/validator');
 const { walk, topLevelIndexes, OUTSIDE, DELIMITER, INSIDE } = require('./lib/lexer');
 
 const CC = '-ios class chain:'; // prefix shorthand to keep rows readable
+// The rows hold text as it is written in a source file, and (but for OPTIMIZE_CASES) the chain before the optimizer.
+const run = (xpath, opts) => convert(xpath, { source: true, optimize: false, ...opts });
+const chainOf = r => (r.locator === undefined ? null : CC + r.locator);
 
 // =====================================================================
 // CONVERT_CASES — XPath that SHOULD convert. `expect` is the full locator.
@@ -538,7 +544,8 @@ const DETECT_CASES = [
   ['//*[contains(@label, "Save")]', true],
   ['//XCUIElementTypeWebView', true], // element type, no predicate
   ['//XCUIElementTypeTextField[1]', true], // index-only predicate
-  [`${CC}**/XCUIElementTypeButton[\`name == "x"\`]`, true], // existing class chain
+  ['//android.widget.Button', true], // listed as ignored
+  ['//cdn.example.com/Lib.js', false],
 
   // grouped XPath patterns — detected via the unwrapped core
   ['(//XCUIElementTypeButton[@name="OK"])[1]', true],
@@ -571,43 +578,7 @@ const DETECT_CASES = [
 ];
 
 // =====================================================================
-// FLAGS_CASES — parseFlags CLI parsing. { argv, expect: subset to match }
-// (dryRun default is the script's DRY_RUN = true — safer; --write to opt in)
-// =====================================================================
-const FLAGS_CASES = [
-  // The bare command previews. The optimizer is on in both modes, so the
-  // preview predicts exactly what --write would save.
-  { argv: ['./src'], expect: { positionals: ['./src'], dryRun: true, json: false, quiet: false, optimize: true } },
-  { argv: ['./src', '--write'], expect: { dryRun: false, optimize: true } },
-  { argv: ['./src', '--dry-run'], expect: { positionals: ['./src'], dryRun: true } },
-  { argv: ['--write'], expect: { dryRun: false } },
-  { argv: ['--dry-run', '--write'], expect: { dryRun: true } }, // --dry-run wins
-  { argv: ['--json'], expect: { json: true, quiet: true } }, // --json implies --quiet
-  { argv: ['--quiet'], expect: { quiet: true, json: false } },
-  { argv: ['//XCUIElementTypeButton', '--json'], expect: { positionals: ['//XCUIElementTypeButton'], json: true } },
-  { argv: ['--optimize'], expect: { optimize: true } },
-  { argv: ['./src', '--optimize', '--write'], expect: { optimize: true, dryRun: false } },
-  // --help / --version, long and short forms
-  { argv: ['--help'], expect: { help: true, version: false, unknown: [] } },
-  { argv: ['-h'], expect: { help: true } },
-  { argv: ['--version'], expect: { version: true, help: false } },
-  { argv: ['-V'], expect: { version: true } },
-  // Unknown flags are collected, never silently ignored. A typo'd --optimise
-  // must NOT come back as optimize:true, and must be reported.
-  { argv: ['./src', '--optimise'], expect: { unknown: ['--optimise'], positionals: ['./src'] } },
-  // --optimize is still accepted (no-op) so existing commands keep working.
-  { argv: ['./src', '--optimize'], expect: { unknown: [], optimize: true } },
-  // A typo'd write flag is caught as unknown and the CLI exits before scanning.
-  { argv: ['--wirte'], expect: { unknown: ['--wirte'] } },
-  { argv: ['--nope', '-x'], expect: { unknown: ['--nope', '-x'] } },
-  // Short flags must not be mistaken for positionals.
-  { argv: ['./src', '-h'], expect: { positionals: ['./src'] } },
-  // A fully valid invocation reports nothing unknown.
-  { argv: ['./src', '--write', '--optimize'], expect: { unknown: [] } },
-];
-
-// =====================================================================
-// OPTIMIZE_CASES — convertXpathToClassChain WITH { optimize: true }.
+// OPTIMIZE_CASES — convert WITH { optimize: true }.
 // `*` in a value is a literal character in both XPath `=` and NSPredicate
 // `==`, so it stays `==` (audit RC13: rewriting to LIKE widened the match).
 // =====================================================================
@@ -966,27 +937,18 @@ const ok = () => { passed++; };
 
 console.log('— CONVERT —');
 for (const [xpath, expect] of CONVERT_CASES) {
-  const { locator, status } = convertXpathToClassChain(xpath);
-  const got = status === 'success' ? locator : null;
+  const r = run(xpath), { status } = r;
+  const got = chainOf(r);
   if (got === expect) ok();
   else fail(`CONVERT ${xpath}\n     expected: ${expect}\n     got:      ${got}  (status: ${status})`);
 }
 
 console.log('— SKIP —');
 for (const [xpath, why] of SKIP_CASES) {
-  const { locator, status } = convertXpathToClassChain(xpath);
-  const skipped = status !== 'success';
-  // For real XPath inputs the locator should also come back unchanged.
-  const unchanged = locator === xpath;
-  if (skipped && unchanged) ok();
-  else fail(`SKIP (${why}) ${xpath}\n     expected: skip+unchanged\n     got:      status=${status} locator=${locator}`);
-}
-
-// Every skip says why: the JSON report and the playground show the reason, not only the status.
-for (const [xpath] of SKIP_CASES) {
-  const res = convertXpathToClassChain(xpath);
-  if (res.status === 'success' || res.reason) ok();
-  else fail(`SKIP WITHOUT REASON ${xpath}\n     got: status=${res.status}`);
+  const r = run(xpath);
+  // Every one says why.
+  if (r.reason && r.reason.message && r.locator === undefined) ok();
+  else fail(`SKIP (${why}) ${xpath}\n     expected: a reason and no locator\n     got:      ${JSON.stringify(r)}`);
 }
 for (const [xpath, why] of [
   ['//*[@name="x"]/following-sibling::*[1]', /^following-sibling axis has no class chain form$/],
@@ -1004,16 +966,16 @@ for (const [xpath, why] of [
   ['//XCUIElementTypeButton[`name == "x"`]', /^backtick outside a quoted value/],
   ['//XCUIElementTypeButton[replace(@name, "a", "b")="c"]', /^Leftover XPath syntax detected \(XPath function replace\(\)\)/],
 ]) {
-  const res = convertXpathToClassChain(xpath);
-  if (res.status !== 'success' && why.test(res.reason || '')) ok();
-  else fail(`SKIP REASON ${xpath}\n     expected: ${why}\n     got:      status=${res.status} reason=${res.reason}`);
+  const res = run(xpath);
+  if (why.test(res.reason?.message || '')) ok();
+  else fail(`SKIP REASON ${xpath}\n     expected: ${why}\n     got:      status=${res.status} reason=${res.reason?.message}`);
 }
 
 // RC-D3: a numeric comparison on text says why it is skipped.
 for (const xpath of ['//XCUIElementTypeButton[@value>5]', '//XCUIElementTypeSlider[@value>="0.5"]']) {
-  const res = convertXpathToClassChain(xpath);
-  if (res.status !== 'success' && /doubleValue reads "10abc" as 10/.test(res.reason || '')) ok();
-  else fail(`SKIP REASON ${xpath}\n     expected: the doubleValue reason\n     got:      status=${res.status} reason=${res.reason}`);
+  const res = run(xpath);
+  if (/doubleValue reads "10abc" as 10/.test(res.reason?.message || '')) ok();
+  else fail(`SKIP REASON ${xpath}\n     expected: the doubleValue reason\n     got:      status=${res.status} reason=${res.reason?.message}`);
 }
 
 // C2 c2-axes: the forms of `descendant::` / `ancestor::` with no `$…$` form say why.
@@ -1037,9 +999,9 @@ for (const [xpath, why] of [
   ['//XCUIElementTypeFoo/ancestor::XCUIElementTypeCell', /non-iOS element type/],
   ['.//XCUIElementTypeButton[@name="x"]/ancestor::XCUIElementTypeCell', /context node/],
 ]) {
-  const res = convertXpathToClassChain(xpath);
-  if (res.status !== 'success' && res.locator === xpath && why.test(res.reason || '')) ok();
-  else fail(`SKIP REASON ${xpath}\n     expected: skip, reason ${why}\n     got:      status=${res.status} locator=${res.locator} reason=${res.reason}`);
+  const res = run(xpath);
+  if (why.test(res.reason?.message || '')) ok();
+  else fail(`SKIP REASON ${xpath}\n     expected: skip, reason ${why}\n     got:      status=${res.status} locator=${res.locator} reason=${res.reason?.message}`);
 }
 // C2 c2-functions: forms with no exact chain, or not checked on the device, say why.
 for (const [xpath, why] of [
@@ -1093,14 +1055,14 @@ for (const [xpath, why] of [
   ['//XCUIElementTypeButton[@label = ${text} and @enabled="true"]', /unquoted interpolation in a comparison/],
   ['//XCUIElementTypeButton[@name!=${id}]', /unquoted interpolation in a comparison/],
 ]) {
-  const res = convertXpathToClassChain(xpath);
-  if (res.status !== 'success' && res.locator === xpath && why.test(res.reason || '')) ok();
-  else fail(`SKIP REASON ${xpath}\n     expected: skip, reason ${why}\n     got:      status=${res.status} locator=${res.locator} reason=${res.reason}`);
+  const res = run(xpath);
+  if (why.test(res.reason?.message || '')) ok();
+  else fail(`SKIP REASON ${xpath}\n     expected: skip, reason ${why}\n     got:      status=${res.status} locator=${res.locator} reason=${res.reason?.message}`);
 }
 // A ${…} in a $…$ block is replaced by the host language before WDA parses the chain.
 {
-  const res = convertXpathToClassChain('//XCUIElementTypeCell[.//XCUIElementTypeButton[@name="${n}"]]');
-  if (res.locator === `${CC}**/XCUIElementTypeCell[$type == "XCUIElementTypeButton" AND name == "\${n}"$]`) ok();
+  const res = run('//XCUIElementTypeCell[.//XCUIElementTypeButton[@name="${n}"]]');
+  if (chainOf(res) === `${CC}**/XCUIElementTypeCell[$type == "XCUIElementTypeButton" AND name == "\${n}"$]`) ok();
   else fail(`CONVERT \${…} in a descendant predicate\n     got: ${res.status} ${res.locator}`);
 }
 // Still skipped by the axis gates: ancestor-or-self::, descendant-or-self::, parent::, `..`.
@@ -1111,32 +1073,75 @@ for (const xpath of [
   '//XCUIElementTypeButton/parent::XCUIElementTypeCell', // R03
   '//XCUIElementTypeButton/..', // R02
 ]) {
-  const res = convertXpathToClassChain(xpath);
-  if (res.status !== 'success' && res.locator === xpath) ok();
+  const res = run(xpath);
+  if (res.reason && res.locator === undefined) ok();
   else fail(`SKIP ${xpath}\n     expected: skip+unchanged\n     got:      status=${res.status} locator=${res.locator}`);
 }
 
 // RC-D1: a grouped position is converted, but WDA counts class chain matches in
-// XCTest query order (breadth-first) and XPath in document order, so the result
-// carries a warning that the --json report passes on.
+// XCTest query order (breadth-first) and XPath in document order. E01: `[n]` on a step
+// counts inside each parent in XPath, over all matches in a chain. Both are `close`.
 console.log('— WARNINGS —');
-const POSITION_WARNING = /grouped position/;
-for (const [xpath, warned] of [
-  ['(//XCUIElementTypeButton)[2]', true], // E02
-  ['(.//XCUIElementTypeButton)[2]', true],
-  ['(//XCUIElementTypeOther[@name="row"])[${index}]', true],
-  ['(//XCUIElementTypeStaticText/child::XCUIElementTypeStaticText[2])[1]', true], // outer [1] dropped
-  ['(//*[contains(@name, "Balance,")]/child::*[2])[${transaction}]', true], // outer index moved to the parent
-  ['(//XCUIElementTypeButton)[last()]', true], // E05
-  ['(//XCUIElementTypeButton)[last()-1]', true], // E06
-  ['(//XCUIElementTypeButton[@name="OK"])', false],
-  ['//XCUIElementTypeButton[2]', false],
-  ['//XCUIElementTypeButton[@name="OK"]', false],
+const APP = '/XCUIElementTypeApplication/XCUIElementTypeWindow';
+// [xpath, warnings (one pattern each), findElement]
+for (const [xpath, warnings, findElement] of [
+  ['(//XCUIElementTypeButton)[2]', [/^grouped position/], false], // E02
+  ['(.//XCUIElementTypeButton)[2]', [/^grouped position/], false],
+  ['(//XCUIElementTypeOther[@name="row"])[${index}]', [/^grouped position/], false],
+  ['(//XCUIElementTypeStaticText/child::XCUIElementTypeStaticText[2])[1]', [/^position \[n\]/, /^grouped position/], false], // outer [1] dropped
+  ['(//*[contains(@name, "Balance,")]/child::*[2])[${transaction}]', [/^position \[n\]/, /^grouped position/], false], // outer index moved to the parent
+  ['(//XCUIElementTypeButton)[last()]', [/^grouped position/], false], // E05
+  ['(//XCUIElementTypeButton)[last()-1]', [/^grouped position/], false], // E06
+  ['(//XCUIElementTypeButton[@name="OK"])', [], true],
+  ['//XCUIElementTypeButton[@name="OK"]', [], true],
+  // checked in mini-WDA on 400 random trees: the first element of the last step's [1] is the same, any other can differ
+  ['//XCUIElementTypeButton[2]', [/^position \[n\]/], false], // E01
+  ['//XCUIElementTypeButton[1]', [/^position \[n\]/], true],
+  ['//XCUIElementTypeOther[@name="a"]/XCUIElementTypeButton[1]', [/^position \[n\]/], true],
+  ['//XCUIElementTypeOther[1]/XCUIElementTypeButton', [/^position \[n\]/], false],
+  ['//XCUIElementTypeOther[1]/XCUIElementTypeButton[1]', [/^position \[n\]/], false],
+  // one parent at every step: both count the same elements
+  [`${APP}[2]`, [], true],
+  [`${APP}[1]/XCUIElementTypeOther[2]/XCUIElementTypeButton[@name="a"][1]`, [], true],
+  [`/${APP}[1]/XCUIElementTypeOther[2]`, [], true],
+  [`${APP}[1]/XCUIElementTypeOther/XCUIElementTypeOther[2]`, [/^position \[n\]/], false],
+  [`${APP}[1]//XCUIElementTypeOther[2]`, [/^position \[n\]/], false],
+  [`${APP}[0]`, [/^position \[n\]/], false], // XPath finds nothing, a chain's [0] is all matches
+  // not in the page source, so the XPath finds nothing: B08, C03
+  ['//XCUIElementTypeButton[@selected="true"]', [/^@selected is not in the page source/], false],
+  ['//XCUIElementTypeButton[text()="a"]', [/^text\(\)/], false],
+  ['//XCUIElementTypeButton[text()="a"][1]', [/^position \[n\]/, /^text\(\)/], false],
+  ['//XCUIElementTypeButton[@label="text() @selected"]', [], true],
 ]) {
-  const res = convertXpathToClassChain(xpath);
-  const got = res.status === 'success' && POSITION_WARNING.test(res.warning || '');
-  if (res.status === 'success' && got === warned && (warned || res.warning === undefined)) ok();
-  else fail(`WARNING ${xpath}\n     expected: ${warned ? 'a grouped-position warning' : 'no warning'}\n     got:      status=${res.status} warning=${res.warning}`);
+  const r = run(xpath);
+  const want = warnings.length ? 'close' : 'exact';
+  if (r.status === want && r.findElement === findElement && r.warnings.length === warnings.length && warnings.every((w, i) => w.test(r.warnings[i]))) ok();
+  else fail(`WARNING ${xpath}\n     expected: ${want}, findElement ${findElement}, ${warnings.join(' ')}\n     got:      ${JSON.stringify(r)}`);
+}
+
+// A plain value (the default) has no escapes of a host language: a backslash is a character, whatever follows it.
+console.log('— PLAIN VALUE —');
+for (const [xpath, locator] of [
+  ['//*[@name="C:\\"]', '**/*[`name == "C:\\\\"`]'],
+  ['//*[@name="\\u0041"]', '**/*[`name == "\\\\u0041"`]'],
+  ['//*[@name="C:\\dir"]', '**/*[`name == "C:\\\\dir"`]'],
+  ['//*[@label="a\nb"]', '**/*[`label == "a\\nb"`]'],
+]) {
+  const r = convert(xpath);
+  if (r.status === 'exact' && r.locator === locator) ok();
+  else fail(`PLAIN ${xpath}\n     expected: ${locator}\n     got:      ${JSON.stringify(r)}`);
+}
+for (const [xpath, status, code] of [
+  ['-ios class chain:**/XCUIElementTypeButton', 'ignored', 'already-converted'],
+  ['//android.widget.Button', 'ignored', 'other-platform'],
+  ['login_button', 'ignored', 'not-xpath'],
+  ['//XCUIElementTypeButton[@name="a"', 'unsupported', 'invalid-xpath'],
+  ['./XCUIElementTypeButton', 'unsupported', 'no-equivalent'],
+  ['//XCUIElementTypeButton[replace(@name, "a", "b")="c"]', 'unsupported', 'check-failed'],
+]) {
+  const r = convert(xpath);
+  if (r.status === status && r.reason.code === code) ok();
+  else fail(`CODE ${xpath}\n     expected: ${status} ${code}\n     got:      ${JSON.stringify(r)}`);
 }
 
 console.log('— LINT —');
@@ -1144,7 +1149,7 @@ for (const { chain, valid, fixed } of LINT_CASES) {
   const res = validateAndFixClassChain(chain);
   const wantFixed = fixed === undefined ? chain : fixed;
   if (res.valid === valid && (!valid || res.fixedLocator === wantFixed)) ok();
-  else fail(`LINT ${chain}\n     expected: valid=${valid} fixed=${wantFixed}\n     got:      valid=${res.valid} fixed=${res.fixedLocator} reason=${res.reason}`);
+  else fail(`LINT ${chain}\n     expected: valid=${valid} fixed=${wantFixed}\n     got:      valid=${res.valid} fixed=${res.fixedLocator} reason=${res.reason?.message}`);
 }
 
 // checkChain judges the converter's own output: it rewrites nothing, so leftover XPath syntax
@@ -1259,10 +1264,10 @@ for (const [name, got, want] of [
 // A lone backtick in a grouped locator must not hide the closing paren: the backtick gate
 // still names it (convertXpath runs unwrapGrouped before that gate).
 for (const x of ['(//XCUIElementTypeButton[@label="Taka`"])[1]', '(//XCUIElementTypeButt`on[@label="Taka"])[1]']) {
-  const r = convertXpathToClassChain(x);
+  const r = run(x);
   const quoted = x.includes('Taka`"');
-  if (quoted ? r.status === 'success' : /^backtick outside a quoted value/.test(r.reason || '')) ok();
-  else fail(`GROUPED backtick ${x}\n     got: status=${r.status} reason=${r.reason}`);
+  if (quoted ? r.locator : /^backtick outside a quoted value/.test(r.reason?.message || '')) ok();
+  else fail(`GROUPED backtick ${x}\n     got: ${JSON.stringify(r)}`);
 }
 
 console.log('— TOKENIZER —');
@@ -1284,33 +1289,25 @@ for (const [str, shouldMatch] of DETECT_CASES) {
   else fail(`DETECT ${str}\n     expected: ${shouldMatch}\n     got:      ${got}`);
 }
 
-console.log('— FLAGS —');
-for (const { argv, expect } of FLAGS_CASES) {
-  const got = parseFlags(argv);
-  const mismatch = Object.keys(expect).find(k => JSON.stringify(got[k]) !== JSON.stringify(expect[k]));
-  if (!mismatch) ok();
-  else fail(`FLAGS ${JSON.stringify(argv)}\n     key '${mismatch}' expected: ${JSON.stringify(expect[mismatch])}\n     got:      ${JSON.stringify(got[mismatch])}`);
-}
-
 console.log('— NON-STRING INPUT —');
 // a library caller may pass null / undefined / a number: a skip or false, never a TypeError
 for (const v of [null, undefined, 42]) {
-  const run = (name, fn, check) => {
+  const input = (name, fn, check) => {
     let got;
     try { got = fn(v); } catch (e) { got = `throws ${e.message}`; }
     if (check(got)) ok();
     else fail(`NON-STRING ${name}(${String(v)})\n     got: ${JSON.stringify(got)}`);
   };
-  run('convertXpathToClassChain', convertXpathToClassChain, r => r && r.status === 'skipped_not_xpath' && r.locator === v && /^not a string/.test(r.reason));
-  run('validateAndFixClassChain', validateAndFixClassChain, r => r && r.valid === false && r.fixedLocator === null && /^not a string/.test(r.reason));
-  run('optimizeClassChain', optimizeClassChain, r => r && r.valid === false && r.fixedLocator === null && /^not a string/.test(r.reason));
-  run('isLikelyIosLocator', isLikelyIosLocator, r => r === false);
+  input('convert', convert, r => r && r.status === 'ignored' && r.reason.code === 'not-xpath' && /^not a string/.test(r.reason.message));
+  input('validateAndFixClassChain', validateAndFixClassChain, r => r && r.valid === false && r.fixedLocator === null && /^not a string/.test(r.reason));
+  input('optimizeClassChain', optimizeClassChain, r => r && r.valid === false && r.fixedLocator === null && /^not a string/.test(r.reason));
+  input('isLikelyIosLocator', isLikelyIosLocator, r => r === false);
 }
 
 console.log('— OPTIMIZE: XPath path —');
 for (const { xpath, optimized } of OPTIMIZE_CASES) {
-  const opt = convertXpathToClassChain(xpath, { optimize: true });
-  if (opt.status === 'success' && opt.locator === optimized) ok();
+  const opt = run(xpath, { optimize: true });
+  if (chainOf(opt) === optimized) ok();
   else fail(`OPTIMIZE ${xpath}\n     expected: ${optimized}\n     got:      ${opt.locator}  (status: ${opt.status})`);
 }
 
@@ -1322,901 +1319,13 @@ for (const { input, fixed } of OPTIMIZE_CHAIN_CASES) {
 }
 
 // =====================================================================
-// SCANNER — makeStats, walkDir, processFile against real on-disk fixtures.
-// Uses os.tmpdir() so the host repo is never touched; each block cleans up
-// its own directory at the end.
-// =====================================================================
-const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, symlinkSync } = require('fs');
-const { tmpdir } = require('os');
-const { join } = require('path');
-const { makeStats, walkDir, processFile } = require('./lib/scanner');
-const { PREDICATE_REGEX } = require('./lib/predicates');
-const STATUS = require('./lib/status');
-
-function makeTempRoot(prefix = 'xpath-test-') {
-  return mkdtempSync(join(tmpdir(), prefix));
-}
-
-console.log('— SCANNER: makeStats —');
-{
-  const a = makeStats();
-  const b = makeStats();
-  a.filesScanned++;
-  a.skipped.android++;
-  if (b.filesScanned === 0 && b.skipped.android === 0) ok();
-  else fail(`makeStats: instances share state (b.filesScanned=${b.filesScanned}, b.skipped.android=${b.skipped.android})`);
-}
-
-console.log('— SCANNER: walkDir —');
-{
-  const root = makeTempRoot('xpath-walk-');
-  try {
-    mkdirSync(join(root, 'src'));
-    mkdirSync(join(root, 'src', 'pages'));
-    mkdirSync(join(root, 'node_modules'));
-    mkdirSync(join(root, 'node_modules', 'pkg'));
-    writeFileSync(join(root, 'src', 'a.js'), '// a');
-    writeFileSync(join(root, 'src', 'pages', 'b.ts'), '// b');
-    writeFileSync(join(root, 'node_modules', 'pkg', 'c.js'), '// ignored');
-
-    const visited = [];
-    walkDir(root, p => visited.push(p.slice(root.length + 1).replace(/\\/g, '/')));
-
-    const visitedSorted = [...visited].sort();
-    const expected = ['src/a.js', 'src/pages/b.ts'];
-    if (JSON.stringify(visitedSorted) === JSON.stringify(expected)) ok();
-    else fail(`walkDir: expected ${JSON.stringify(expected)}, got ${JSON.stringify(visitedSorted)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-console.log('— SCANNER: scanText —');
-{
-  const { scanText, makeStats: stats0 } = require('./xpath-to-class-chain');
-  const eq = (name, got, want) => {
-    if (JSON.stringify(got) === JSON.stringify(want)) ok();
-    else fail(`scanText ${name}\n     expected: ${JSON.stringify(want)}\n     got:      ${JSON.stringify(got)}`);
-  };
-
-  // text in, text and records out; no file, no console
-  const converted = scanText(`const l = '//XCUIElementTypeButton[@name="OK"]';`, '.js');
-  eq('converts', converted.content, `const l = '-ios class chain:**/XCUIElementTypeButton[\`name == "OK"\`]';`);
-  eq('record', converted.records, [{ changed: true, old: '//XCUIElementTypeButton[@name="OK"]', new: '-ios class chain:**/XCUIElementTypeButton[`name == "OK"`]', status: 'success', reason: null, warning: null }]);
-  eq('stats', [converted.stats.locatorsFound, converted.stats.locatorsUpdated, converted.stats.filesScanned], [1, 1, 0]);
-
-  // an explicit XPath strategy around the string: left alone, reported
-  const java = `driver.findElement(AppiumBy.xpath("//XCUIElementTypeButton[@name=\\"OK\\"]"));`;
-  const strategy = scanText(java, '.java');
-  eq('strategy: text', strategy.content, java);
-  eq('strategy: record', [strategy.records.length, strategy.records[0].status, strategy.records[0].changed], [1, 'skipped_xpath_strategy', false]);
-
-  // the same text in a language the marker list has no entry for is not a strategy call
-  eq('unknown extension has no strategy', scanText(java, '.swift').records[0].status, 'skipped_unknown_strategy');
-
-  // no strategy call around the string outside JS/TS: the strategy may still be XPath where the
-  // constant is used, so the text stays and the record carries the chain
-  const constant = `static final String OK = "(//XCUIElementTypeButton[@name='OK'])[2]";\ndriver.findElement(AppiumBy.xpath(OK));`;
-  const bare = scanText(constant, '.java');
-  eq('no strategy: text', bare.content, constant);
-  eq('no strategy: record', [bare.records.length, bare.records[0].status, bare.records[0].changed, bare.records[0].classChain, !!bare.records[0].warning],
-    [1, 'skipped_unknown_strategy', false, "**/XCUIElementTypeButton[`name == 'OK'`][2]", true]);
-  eq('no strategy: stats', [bare.stats.locatorsUpdated, bare.stats.warnings, bare.stats.skipped.unknownStrategy], [0, 0, 1]);
-  // an XPath with no chain keeps its own reason
-  eq('no strategy: unsupported', scanText(`String s = "//XCUIElementTypeCell/following-sibling::XCUIElementTypeCell";`, '.java').records[0].status, 'skipped_unsupported_logic');
-
-  // an Android key: counted in stats only, no record
-  const androidKey = scanText(`const p = { android: '//XCUIElementTypeButton[@name="a"]' };`, '.js');
-  eq('android key', [androidKey.stats.skipped.android, androidKey.stats.locatorsFound, androidKey.records.length, androidKey.content.includes('-ios class chain')], [1, 1, 0, false]);
-
-  // the platform key is a real key: not a comment above the locator; in YAML, the key on
-  // the line or the nearest parent by indentation, not any `android:` higher up the file
-  const IOS_B = '"//XCUIElementTypeButton"';
-  for (const [name, ext, text, android, ios] of [
-    ['js line comment', '.js', `// android: separate file\nconst b = ${IOS_B}\n`, 0, 1],
-    ['ts block comment', '.ts', `/**\n * android: not supported\n */\nexport const b = ${IOS_B};\n`, 0, 1],
-    ['py hash comment', '.py', `class Login:\n    # android: see android_login.py\n    BUTTON = ${IOS_B}\n`, 0, 1],
-    ['js key on the line above still counts', '.js', `const p = {\n  android:\n    ${IOS_B}\n}`, 1, 0],
-    ['yaml sibling block above', '.yml', `android:\n  login: login_btn\nlogin_ios: ${IOS_B}\n`, 0, 1],
-    ['yaml ios block after android block', '.yaml', `android:\n  login: login_btn\nios:\n  login: ${IOS_B}\n`, 0, 1],
-    ['yaml every value under android', '.yml', `login:\n  android:\n    a: "//*[@text='x']"\n    b: "//*[@text='y']"\n  ios:\n    a: ${IOS_B}\n`, 2, 1],
-    ['yaml key on the line', '.yml', `login:\n  android: "//*[@text='x']"\n  ios: ${IOS_B}\n`, 1, 1],
-    ['yaml flow mapping', '.yml', `login: { android: "//*[@text='x']", ios: ${IOS_B} }\n`, 1, 1],
-    ['yaml list item under android', '.yml', `android:\n  - "//*[@text='x']"\n  - "//*[@text='y']"\nios:\n  - ${IOS_B}\n`, 2, 1],
-    // a block sequence may sit at its key's indentation: `- ` there is the key's child
-    ['yaml compact list under android', '.yml', `android:\n- '//*[@name="Login"]'\nios:\n- ${IOS_B}\n`, 1, 1],
-    ['yaml compact list of maps under android', '.yml', `android:\n- login: '//*[@name="Login"]'\n  back: '//*[@name="Back"]'\nios:\n- login: ${IOS_B}\n`, 2, 1],
-    ['yaml compact list item is not a parent', '.yml', `pages:\n- android\n- name: ${IOS_B}\n`, 0, 1],
-    // an apostrophe in a comment does not pair with a quote below it
-    ['js apostrophe in a comment, quoted key', '.js', `const L = {\n  // it's\n  'android': '//*[@name="Login"]',\n  ios: ${IOS_B},\n};`, 1, 1],
-    ['py apostrophe in a comment, quoted key', '.py', `L = {\n  # doesn't exist\n  'android': '//*[@name="Login"]',\n  'ios': ${IOS_B},\n}`, 1, 1],
-    ['js apostrophe in a comment, ternary', '.js', `const L = {\n  // it's\n  android: c ? 'x' : '//*[@name="Login"]',\n  ios: ${IOS_B},\n};`, 1, 1],
-    ['js apostrophe in a block comment', '.js', `const L = {\n  /* it's, ok */\n  'android': '//*[@name="Login"]',\n};`, 1, 0],
-    ['js comment marker inside a string', '.js', `const L = { url: 'http://x', android: '//*[@name="Login"]' };`, 1, 0],
-  ]) {
-    const r = scanText(text, ext);
-    eq(`android key: ${name}`, [r.stats.skipped.android, r.stats.locatorsUpdated + r.stats.skipped.unknownStrategy], [android, ios]);
-  }
-
-  // the YAML parent lookup is linear: when each list item walked back over all the
-  // siblings above it, 16000 items took 25 s; the time grows ~4x for 4x the items, not ~16x
-  const timeList = (n) => {
-    let list = 'root:\n';
-    for (let i = 0; i < n; i++) list += `  - '//XCUIElementTypeButton[@name="b${i}"]'\n`;
-    const started = process.hrtime.bigint();
-    const r = scanText(list, '.yml');
-    return [r.stats.skipped.unknownStrategy, Number(process.hrtime.bigint() - started)];
-  };
-  const [smallUpdated, small] = timeList(4000);
-  const [bigUpdated, big] = timeList(16000);
-  eq('yaml long list converts', [smallUpdated, bigUpdated], [4000, 16000]);
-  if (big / small < 10) ok();
-  else fail(`scanText yaml long list: 16000 items took ${(big / small).toFixed(1)}x the time of 4000, expected under 10x`);
-
-  // nothing to find
-  const none = scanText('const url = "//cdn.example.com/x.js";\n', '.js');
-  eq('no locator', [none.content, none.records, none.stats.locatorsFound], ['const url = "//cdn.example.com/x.js";\n', [], 0]);
-
-  // the caller's stats accumulate across calls
-  const shared = stats0();
-  scanText(`'//XCUIElementTypeButton[@name="a"]'`, '.js', {}, shared);
-  scanText(`'//XCUIElementTypeButton[@name="b"]'`, '.js', {}, shared);
-  eq('shared stats', [shared.locatorsFound, shared.locatorsUpdated], [2, 2]);
-
-  // opts.optimize reaches the optimizer
-  const text = `'//*[@type="XCUIElementTypeButton" and @name="a" and @label="b"]'`;
-  eq('optimize reaches the converter', scanText(text, '.js', { optimize: true }).records.length, 1);
-
-  // the core stays free of the file system and of printing
-  const core = readFileSync(join(__dirname, 'lib', 'scantext.js'), 'utf8').replace(/\/\/[^\n]*/g, '');
-  eq('scantext.js has no fs or console', [/require\(['"](?:fs|path)['"]\)/.test(core), /console\./.test(core)], [false, false]);
-}
-
-console.log('— SCANNER: atomic write —');
-{
-  const root = makeTempRoot('xpath-atomic-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, `const l = '//XCUIElementTypeButton[@name="OK"]';`);
-    require('fs').chmodSync(file, 0o640);
-    processFile(file, { dryRun: false, quiet: true }, [], makeStats());
-    const left = require('fs').readdirSync(root);
-    const mode = require('fs').statSync(file).mode & 0o777;
-    if (left.length === 1 && left[0] === 'a.js' && mode === 0o640 && readFileSync(file, 'utf8').includes('-ios class chain:')) ok();
-    else fail(`atomic write: expected only a.js with mode 640, rewritten; got ${JSON.stringify(left)} mode ${mode.toString(8)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-console.log('— SCANNER: processFile —');
-{
-  // dry-run: source stays untouched even when locators get converted
-  const root = makeTempRoot('xpath-dry-');
-  try {
-    const file = join(root, 'a.js');
-    const before = `const locator = '//XCUIElementTypeButton[@name="OK"]';`;
-    writeFileSync(file, before);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    const after = readFileSync(file, 'utf8');
-    if (after === before) ok();
-    else fail(`processFile dry-run: file changed on disk\n     before: ${before}\n     after:  ${after}`);
-
-    if (stats.filesScanned === 1 && stats.locatorsFound === 1 && stats.locatorsUpdated === 1) ok();
-    else fail(`processFile dry-run: stats wrong ${JSON.stringify(stats)}`);
-
-    if (records.length === 1 && records[0].changed && records[0].status === 'success') ok();
-    else fail(`processFile dry-run: records wrong ${JSON.stringify(records)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // write mode: file actually gets rewritten with the converted locator
-  const root = makeTempRoot('xpath-write-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, `const locator = '//XCUIElementTypeButton[@name="OK"]';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true }, records, stats);
-
-    const after = readFileSync(file, 'utf8');
-    const expected = `const locator = '-ios class chain:**/XCUIElementTypeButton[\`name == "OK"\`]';`;
-    if (after === expected) ok();
-    else fail(`processFile write: rewrite mismatch\n     expected: ${expected}\n     got:      ${after}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // unsupported extension is fully skipped (no stats, no records, no read attempt)
-  const root = makeTempRoot('xpath-ext-');
-  try {
-    const file = join(root, 'a.unknown');
-    writeFileSync(file, `const locator = '//XCUIElementTypeButton[@name="OK"]';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.filesScanned === 0 && records.length === 0) ok();
-    else fail(`processFile: should skip unsupported extension; stats=${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // an already-valid class chain is a no-op: file unchanged, status = skipped_no_change
-  const root = makeTempRoot('xpath-noop-');
-  try {
-    const file = join(root, 'a.js');
-    const source = `const locator = '-ios class chain:**/XCUIElementTypeButton[\`name == "OK"\`]';`;
-    writeFileSync(file, source);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true }, records, stats);
-
-    const after = readFileSync(file, 'utf8');
-    if (after === source) ok();
-    else fail(`processFile no-op: rewrote a valid chain\n     before: ${source}\n     after:  ${after}`);
-    if (stats.locatorsFound === 1 && stats.locatorsUpdated === 0 && stats.skipped.noChangeNeeded === 1) ok();
-    else fail(`processFile no-op: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // opts.optimize plumbs through processFile end-to-end: the optimizer's
-  // cheapest-first reordering shows up in the rewritten file.
-  const root = makeTempRoot('xpath-opt-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, `const locator = '//XCUIElementTypeButton[contains(@name,"login") and @enabled="true"]';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true, optimize: true }, records, stats);
-
-    const after = readFileSync(file, 'utf8');
-    const expected = `const locator = '-ios class chain:**/XCUIElementTypeButton[\`enabled == true AND name CONTAINS "login"\`]';`;
-    if (after === expected) ok();
-    else fail(`processFile --optimize: rewrite mismatch\n     expected: ${expected}\n     got:      ${after}`);
-    if (stats.locatorsUpdated === 1 && stats.skipped.validationFailed === 0) ok();
-    else fail(`processFile --optimize: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // an absolute XPath from the root is picked up and converted (Phase 7)
-  const root = makeTempRoot('xpath-absolute-');
-  try {
-    const file = join(root, 'alerts.cs');
-    writeFileSync(file, [
-      `var popover = App.FindElement(By.XPath("/XCUIElementTypeApplication/XCUIElementTypeWindow/XCUIElementTypePopover"));`,
-      `var ok = "/XCUIElementTypeApplication//XCUIElementTypeButton[@name='OK']";`,
-    ].join('\n'));
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-    const converted = records.find((r) => r.status === 'skipped_unknown_strategy');
-
-    if (stats.locatorsFound === 2 && stats.skipped.xpathStrategy === 1 && converted
-      && converted.classChain === "**/XCUIElementTypeButton[`name == 'OK'`]") ok();
-    else fail(`processFile absolute: ${JSON.stringify(stats)} ${JSON.stringify(records)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // locator under an `android:` key is skipped even without android. in the value
-  const root = makeTempRoot('xpath-android-key-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, [
-      `const loc = { ios: '//XCUIElementTypeButton[@name="OK"]', android: '//XCUIElementTypeButton[@name="OK"]' };`,
-    ].join('\n'));
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.locatorsFound === 2 && stats.locatorsUpdated === 1 && stats.skipped.android === 1) ok();
-    else fail(`processFile android-key: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // an Android id value ("android:id/message") on the line above is not a platform key: the iOS
-  // locator is reported under its XPath strategy, not counted as Android (Phase 7, eliasnogueira)
-  const root = makeTempRoot('xpath-android-id-value-');
-  try {
-    const file = join(root, 'LoginScreen.java');
-    writeFileSync(file, [
-      `    @AndroidFindBy(id = "android:id/message")`,
-      `    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[2]")`,
-      `    WebElement message;`,
-      `    @AndroidFindBy(id = "org.app:id/android:id/edit")`,
-      `    @iOSXCUITFindBy(xpath = "//XCUIElementTypeTextField")`,
-      `    WebElement edit;`,
-    ].join('\n'));
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.locatorsFound === 2 && stats.skipped.android === 0 && stats.skipped.xpathStrategy === 2) ok();
-    else fail(`processFile android-id-value: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // locator on an `android:` line inside a ternary is skipped; ios: on the same
-  // line is NOT affected (regression guard for the "last platform key" fix)
-  const root = makeTempRoot('xpath-android-ternary-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, [
-      `const loc = {`,
-      `  android: single ? someCode : '//XCUIElementTypeButton[@name="OK"]',`,
-      `  ios: '//XCUIElementTypeButton[@name="OK"]',`,
-      `};`,
-    ].join('\n'));
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.locatorsFound === 2 && stats.locatorsUpdated === 1 && stats.skipped.android === 1) ok();
-    else fail(`processFile android-ternary: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // multiple locators in one file accumulate into the same stats object
-  const root = makeTempRoot('xpath-multi-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, [
-      `const a = '//XCUIElementTypeButton[@name="OK"]';`,
-      `const b = '//XCUIElementTypeStaticText[@label="Hi"]';`,
-      `const c = '//android.widget.TextView[@text="Hi"]';`, // android (has @-attr signal) — counted, skipped
-      `const d = '//cdn.example.com/lib.js';`,              // not a locator — ignored entirely
-    ].join('\n'));
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.locatorsFound === 3 && stats.locatorsUpdated === 2 && stats.skipped.android === 1) ok();
-    else fail(`processFile multi: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // grouped XPath (//...)[n] in write mode: scanner captures and converts
-  const root = makeTempRoot('xpath-grouped-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, `const locator = '(//XCUIElementTypeOther[@name="radio button"])[2]';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true }, records, stats);
-
-    const after = readFileSync(file, 'utf8');
-    const expected = `const locator = '-ios class chain:**/XCUIElementTypeOther[\`name == "radio button"\`][2]';`;
-    if (after === expected) ok();
-    else fail(`processFile grouped [n]: rewrite mismatch\n     expected: ${expected}\n     got:      ${after}`);
-    if (stats.locatorsFound === 1 && stats.locatorsUpdated === 1) ok();
-    else fail(`processFile grouped [n]: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // bare grouped XPath (//...) without an outer index
-  const root = makeTempRoot('xpath-grouped-bare-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, `const locator = '(//XCUIElementTypeImage[@name="right_arrow"])';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true }, records, stats);
-
-    const after = readFileSync(file, 'utf8');
-    const expected = `const locator = '-ios class chain:**/XCUIElementTypeImage[\`name == "right_arrow"\`]';`;
-    if (after === expected) ok();
-    else fail(`processFile grouped bare: rewrite mismatch\n     expected: ${expected}\n     got:      ${after}`);
-    if (stats.locatorsFound === 1 && stats.locatorsUpdated === 1) ok();
-    else fail(`processFile grouped bare: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // multiline template literal locator is matched and converted (dotAll fix)
-  const root = makeTempRoot('xpath-multiline-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, 'const loc = `//XCUIElementTypeStaticText\n  [@name="hello"]`;');
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.locatorsFound === 1) ok();
-    else fail(`processFile multiline: locatorsFound=${stats.locatorsFound}, expected 1`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // android: key on preceding line (key and value split across lines) — must skip
-  const root = makeTempRoot('xpath-android-prevline-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, [
-      'const x = {',
-      "  android:",
-      "    '//XCUIElementTypeStaticText[@name=\"Hello\"]',",
-      '};',
-    ].join('\n'));
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.skipped.android === 1 && stats.locatorsUpdated === 0) ok();
-    else fail(`android prev-line key: expected android=1 updated=0, got ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // ios: key on preceding line (key and value split across lines) — must convert
-  const root = makeTempRoot('xpath-ios-prevline-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, [
-      'const x = {',
-      "  ios:",
-      "    '//XCUIElementTypeStaticText[@name=\"Hello\"]',",
-      '};',
-    ].join('\n'));
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true }, records, stats);
-
-    if (stats.locatorsUpdated === 1 && stats.skipped.android === 0) ok();
-    else fail(`ios prev-line key: expected updated=1, got ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // 'android.' inside a quoted attribute value must NOT trigger the android skip
-  const root = makeTempRoot('xpath-android-in-value-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, `const loc = '//XCUIElementTypeStaticText[@name="my.android.helper"]';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true }, records, stats);
-
-    const after = readFileSync(file, 'utf8');
-    const expected = `const loc = '-ios class chain:**/XCUIElementTypeStaticText[\`name == "my.android.helper"\`]';`;
-    if (after === expected) ok();
-    else fail(`processFile android-in-value: rewrite mismatch\n     expected: ${expected}\n     got:      ${after}`);
-    if (stats.skipped.android === 0 && stats.locatorsUpdated === 1) ok();
-    else fail(`processFile android-in-value: stats wrong ${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-// --- audit regressions (RC-S1, RC-S2): a locator passed to an explicit XPath
-// strategy must not be rewritten. Only the string would change, the strategy
-// would stay XPath, and the locator would break at runtime. ---
-console.log('— SCANNER: audit regressions —');
-{
-  const DQ = `//XCUIElementTypeButton[@name='OK']`; // for double-quoted strings
-  const SQ = `//XCUIElementTypeButton[@name="OK"]`; // for single-quoted strings
-  // [file, source, marker shown in the skip reason]
-  const XPATH_STRATEGY_CASES = [
-    // Java (RC-S1)
-    ['A.java', `e = driver.findElement(AppiumBy.xpath("${DQ}"));`, 'AppiumBy.xpath('],
-    ['A.java', `e = driver.findElement(By.xpath("${DQ}"));`, 'By.xpath('],
-    ['A.java', `e = driver.findElement(MobileBy.xpath("${DQ}"));`, 'MobileBy.xpath('],
-    ['A.java', `@iOSXCUITFindBy(xpath = "${DQ}")\nWebElement e;`, '@iOSXCUITFindBy(xpath ='],
-    ['A.java', `@iOSXCUITFindBy(priority = 1, xpath = "${DQ}")\nWebElement e;`, '@iOSXCUITFindBy(priority = 1, xpath ='],
-    ['A.java', `@iOSXCUITFindBys({@iOSXCUITBy(xpath = "${DQ}")})\nWebElement e;`, '@iOSXCUITBy(xpath ='],
-    ['A.java', `@FindBy(xpath = "${DQ}")\nWebElement e;`, '@FindBy(xpath ='],
-    ['A.java', `@FindBy(how = How.XPATH, using = "${DQ}")\nWebElement e;`, 'How.XPATH, using ='],
-    ['A.java', `e = driver.findElementByXPath("${DQ}");`, 'findElementByXPath('],
-    ['A.java', `e = driver.findElement(\n    AppiumBy.xpath(\n        "${DQ}"));`, 'AppiumBy.xpath('],
-    ['A.java', `@iOSXCUITFindBy(\n    xpath = "${DQ}"\n)\nWebElement e;`, '@iOSXCUITFindBy(xpath ='],
-    // an earlier run of this tool may already have put a chain under an XPath strategy
-    ['A.java', `e = driver.findElement(By.xpath("-ios class chain:**/XCUIElementTypeButton[\`name == 'OK'\`]"));`, 'By.xpath('],
-    // Kotlin / Groovy: same client APIs as Java
-    ['A.kt', `val e = driver.findElement(AppiumBy.xpath("${DQ}"))`, 'AppiumBy.xpath('],
-    ['A.kt', `@iOSXCUITFindBy(xpath = "${DQ}")\nlateinit var e: WebElement`, '@iOSXCUITFindBy(xpath ='],
-    ['A.groovy', `def e = driver.findElement(By.xpath('${SQ}'))`, 'By.xpath('],
-    // Python (RC-S2)
-    ['a.py', `e = driver.find_element(AppiumBy.XPATH, '${SQ}')`, 'AppiumBy.XPATH'],
-    ['a.py', `B0 = (By.XPATH, "${DQ}")`, 'By.XPATH'],
-    ['a.py', `e = driver.find_element(MobileBy.XPATH, '${SQ}')`, 'MobileBy.XPATH'],
-    ['a.py', `e = driver.find_element("xpath", '${SQ}')`, '"xpath"'],
-    ['a.py', `e = driver.find_element(by=AppiumBy.XPATH, value='${SQ}')`, 'AppiumBy.XPATH'],
-    ['a.py', `e = driver.find_element(\n    AppiumBy.XPATH,\n    '${SQ}',\n)`, 'AppiumBy.XPATH'],
-    ['a.py', `e = driver.find_element_by_xpath('${SQ}')`, 'find_element_by_xpath('],
-    // C#
-    ['A.cs', `var e = driver.FindElement(MobileBy.XPath("${DQ}"));`, 'MobileBy.XPath('],
-    ['A.cs', `var e = driver.FindElement(AppiumBy.XPath("${DQ}"));`, 'AppiumBy.XPath('], // dotnet-client 5: AppiumBy extends By
-    ['A.cs', `var e = driver.FindElement(By.XPath("${DQ}"));`, 'By.XPath('],
-    ['A.cs', `var e = driver.FindElement("xpath", "${DQ}");`, '"xpath"'],
-    ['A.cs', `[FindsByIOSUIAutomation(XPath = "${DQ}")]\nprivate IWebElement e;`, 'FindsByIOSUIAutomation(XPath ='],
-    ['A.cs', `[FindsBy(How = How.XPath, Using = "${DQ}")]\nprivate IWebElement e;`, 'How.XPath, Using ='],
-    ['A.cs', `var e = driver.FindElementByXPath("${DQ}");`, 'FindElementByXPath('],
-    // Ruby
-    ['a.rb', `e = driver.find_element(:xpath, '${SQ}')`, ':xpath'],
-    ['a.rb', `e = driver.find_element :xpath => '${SQ}'`, ':xpath'],
-    ['a.rb', `e = driver.find_element(xpath: '${SQ}')`, 'xpath:'],
-    ['a.rb', `e = xpath('${SQ}')`, 'xpath('],
-    ['a.rb', `e = xpaths '${SQ}'`, 'xpaths'],
-    // JS / TS
-    ['a.js', `I.click({ xpath: '${SQ}' });`, 'xpath:'],
-    ['a.js', `const loc = {\n  xpath:\n    '${SQ}',\n};`, 'xpath:'],
-    ['a.js', 'I.click({ xpath: `//XCUIElementTypeButton[@name="${name}"]` });', 'xpath:'],
-    ['a.js', `const e = await driver.findElement('xpath', '${SQ}');`, "'xpath'"],
-    ['a.js', `const e = await driver.findElement(By.xpath('${SQ}'));`, 'By.xpath('],
-    ['a.ts', `const e = await driver.findElements('xpath', '${SQ}');`, "'xpath'"],
-    // PHP
-    ['a.php', `$e = $driver->findElement(WebDriverBy::xpath('${SQ}'));`, 'WebDriverBy::xpath('],
-  ];
-
-  // JS/TS strings with no explicit XPath strategy must keep converting.
-  const CONVERT_CASES_SCANNER = [
-    ['a.js', `const a = '${SQ}';`],
-    ['a.js', `I.click('${SQ}');`],
-    ['a.js', `const p = { ios: '${SQ}', android: '//android.widget.Button' };`],
-    ['a.js', `const xpath = '${SQ}';`], // a variable name is not a strategy
-    ['a.ts', `export const s = () => $('${SQ}');`],
-    ['a.ts', 'export const d = () => $(`//XCUIElementTypeButton[@name="${name}"]`);'],
-  ];
-
-  // Elsewhere the prefix in the string selects nothing: the file stays, the chain is reported.
-  const NO_STRATEGY_CASES = [
-    ['A.java', `static final String LOC = "${DQ}";`],
-    ['A.kt', `const val LOC = "${DQ}"`],
-    ['A.cs', `const string Loc = "${DQ}";`],
-    ['a.py', `LOC = '${SQ}'`],
-    ['a.rb', `LOC = '${SQ}'`],
-    ['a.php', `$loc = '${SQ}';`],
-    ['a.json', `{ "ok": "${DQ}" }`],
-    ['a.yml', `ok: "${DQ}"\n`],
-    ['a.properties', `ok="${DQ}"\n`],
-  ];
-
-  const run = (name, source) => {
-    const root = makeTempRoot('xpath-strategy-');
-    try {
-      const file = join(root, name);
-      writeFileSync(file, source);
-      const records = [];
-      const stats = makeStats();
-      processFile(file, { dryRun: false, quiet: true }, records, stats);
-      return { records, stats, after: readFileSync(file, 'utf8') };
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  };
-
-  for (const [name, source, marker] of XPATH_STRATEGY_CASES) {
-    const { records, stats, after } = run(name, source);
-    const rec = records[0] || {};
-    const reason = `xpath strategy: ${marker}`;
-    if (after === source && stats.locatorsUpdated === 0 && stats.skipped.xpathStrategy === 1
-      && records.length === 1 && rec.status === STATUS.SKIPPED_XPATH_STRATEGY && rec.reason === reason) ok();
-    else fail(`xpath strategy (${name}) ${JSON.stringify(source)}\n     expected: untouched, skip reason ${JSON.stringify(reason)}\n     got:      ${after === source ? 'untouched' : 'REWRITTEN'}, records=${JSON.stringify(records)} stats=${JSON.stringify(stats.skipped)}`);
-  }
-
-  for (const [name, source] of CONVERT_CASES_SCANNER) {
-    const { stats, after } = run(name, source);
-    if (after !== source && after.includes('-ios class chain:') && stats.locatorsUpdated === 1 && !stats.skipped.xpathStrategy) ok();
-    else fail(`no xpath strategy (${name}) ${JSON.stringify(source)}\n     expected: converted\n     got:      ${after}  stats=${JSON.stringify(stats)}`);
-  }
-
-  for (const [name, source] of NO_STRATEGY_CASES) {
-    const { records, stats, after } = run(name, source);
-    if (after === source && stats.locatorsUpdated === 0 && stats.skipped.unknownStrategy === 1
-      && records.length === 1 && records[0].status === STATUS.SKIPPED_UNKNOWN_STRATEGY && records[0].classChain.startsWith('**/')) ok();
-    else fail(`no strategy (${name}) ${JSON.stringify(source)}\n     expected: untouched, reported with the chain\n     got:      ${after}  records=${JSON.stringify(records)}`);
-  }
-
-  // Android detection still runs first: an android locator under an XPath
-  // strategy stays an Android skip.
-  {
-    const { stats } = run('A.java', `@AndroidFindBy(xpath = "//android.widget.Button[@text='OK']")\nWebElement e;`);
-    if (stats.skipped.android === 1 && !stats.skipped.xpathStrategy) ok();
-    else fail(`xpath strategy android: expected android=1 xpathStrategy=0, got ${JSON.stringify(stats.skipped)}`);
-  }
-
-  // Only the call the string is passed to counts: an XPath call that closed
-  // earlier on the same line must not affect the next string.
-  {
-    const source = `driver.findElement(By.xpath("//a")); String loc = "${DQ}";`;
-    const { stats, after } = run('A.java', source);
-    if (after === source && stats.skipped.unknownStrategy === 1 && !stats.skipped.xpathStrategy) ok();
-    else fail(`xpath strategy closed call: expected no strategy, got ${after}  stats=${JSON.stringify(stats)}`);
-  }
-
-  // The --json report lists the skip with its reason and counts it in stats.
-  {
-    const { execFileSync } = require('child_process');
-    const root = makeTempRoot('xpath-strategy-json-');
-    try {
-      mkdirSync(join(root, 'src'));
-      writeFileSync(join(root, 'src', 'a.py'), `e = driver.find_element(AppiumBy.XPATH, '${SQ}')\n`);
-      execFileSync(process.execPath, [join(__dirname, 'xpath-to-class-chain.js'), './src', '--json'], { cwd: root, stdio: 'pipe', timeout: 20000 });
-      const report = JSON.parse(readFileSync(join(root, 'xpath-to-class-chain.report.json'), 'utf8'));
-      const want = { file: 'a.py', locator: SQ, status: STATUS.SKIPPED_XPATH_STRATEGY, reason: 'xpath strategy: AppiumBy.XPATH' };
-      if (report.stats.skipped.xpathStrategy === 1 && report.updated.length === 0
-        && JSON.stringify(report.skipped) === JSON.stringify([want])) ok();
-      else fail(`xpath strategy --json: expected skipped=[${JSON.stringify(want)}], got stats=${JSON.stringify(report.stats)} skipped=${JSON.stringify(report.skipped)}`);
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  }
-}
-
-// RC-D1: the --json report keeps the grouped-position warning on the updated
-// entry and counts it in stats.
-{
-  const { execFileSync } = require('child_process');
-  const root = makeTempRoot('grouped-position-json-');
-  try {
-    mkdirSync(join(root, 'src'));
-    writeFileSync(join(root, 'src', 'a.js'), `const a = '(//XCUIElementTypeButton)[2]';\nconst b = '//XCUIElementTypeButton[@name="OK"]';\n`);
-    execFileSync(process.execPath, [join(__dirname, 'xpath-to-class-chain.js'), './src', '--json'], { cwd: root, stdio: 'pipe', timeout: 20000 });
-    const report = JSON.parse(readFileSync(join(root, 'xpath-to-class-chain.report.json'), 'utf8'));
-    const [first, second] = report.updated;
-    if (report.updated.length === 2 && report.stats.warnings === 1
-      && first.new === '-ios class chain:**/XCUIElementTypeButton[2]' && POSITION_WARNING.test(first.warning || '')
-      && !('warning' in second)) ok();
-    else fail(`grouped position --json: expected one warning on the first updated entry, got stats=${JSON.stringify(report.stats)} updated=${JSON.stringify(report.updated)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-// =====================================================================
-// SCANNER: refusals — inputs the scanner must decline to touch rather than
-// process. Each of these was a real failure mode: silently corrupting a file,
-// rewriting files outside the target tree, or aborting the whole scan.
-// =====================================================================
-console.log('— SCANNER: refusals —');
-
-{
-  // A file that is not valid UTF-8 must be left byte-for-byte alone. Decoding
-  // latin-1 as utf8 turns every undecodable byte into U+FFFD across the WHOLE
-  // file, so writing it back destroyed the file instead of editing a locator.
-  const root = makeTempRoot('xpath-latin1-');
-  try {
-    const file = join(root, 'legacy.properties');
-    // 0xE9 is 'é' in latin-1 and is not valid UTF-8 on its own.
-    const before = Buffer.concat([
-      Buffer.from('x=//XCUIElementTypeButton[@name="caf'),
-      Buffer.from([0xe9]),
-      Buffer.from('"]\n'),
-    ]);
-    writeFileSync(file, before);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true }, records, stats);
-
-    if (readFileSync(file).equals(before)) ok();
-    else fail(`processFile non-UTF-8: file was modified (data loss)`);
-    if (stats.filesScanned === 0 && records.length === 0) ok();
-    else fail(`processFile non-UTF-8: should not be scanned; stats=${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // A UTF-8 file with a BOM is valid and must still be processed — the
-  // non-UTF-8 guard must not over-reject.
-  const root = makeTempRoot('xpath-bom-');
-  try {
-    const file = join(root, 'a.js');
-    writeFileSync(file, '﻿' + `const l = '//XCUIElementTypeButton[@name="OK"]';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: false, quiet: true }, records, stats);
-
-    if (stats.locatorsUpdated === 1) ok();
-    else fail(`processFile BOM: expected the file to be processed; stats=${JSON.stringify(stats)}`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // walkDir must never follow a symlink out of the target tree: with --write
-  // that rewrote files the user never pointed the tool at. Skipped when the
-  // platform/account can't create links (Windows without Developer Mode).
-  const root = makeTempRoot('xpath-symlink-');
-  try {
-    const target = join(root, 'target');
-    const outside = join(root, 'outside');
-    mkdirSync(target);
-    mkdirSync(outside);
-    writeFileSync(join(target, 'a.js'), '// in tree');
-    writeFileSync(join(outside, 'secret.js'), '// out of tree');
-
-    let linked = true;
-    try {
-      symlinkSync(outside, join(target, 'escape'), 'junction');
-    } catch {
-      linked = false;
-    }
-
-    if (linked) {
-      const visited = [];
-      walkDir(target, p => visited.push(p.slice(target.length + 1).replace(/\\/g, '/')));
-      if (!visited.some(p => p.includes('secret'))) ok();
-      else fail(`walkDir: followed a symlink out of the target tree, visited ${JSON.stringify(visited)}`);
-    } else {
-      ok(); // cannot create links here; nothing to assert
-    }
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // An unreadable/missing directory is reported and stepped over. Previously
-  // the raw error escaped walkDir and killed the entire scan.
-  let threw = false;
-  try {
-    walkDir(join(tmpdir(), 'xpath-does-not-exist-' + Date.now()), () => {});
-  } catch {
-    threw = true;
-  }
-  if (!threw) ok();
-  else fail('walkDir: an unreadable directory aborted the scan instead of being skipped');
-}
-
-{
-  // Records identify files by path relative to the scan root, so a repo with
-  // many same-named files does not produce indistinguishable rows.
-  const root = makeTempRoot('xpath-relpath-');
-  try {
-    mkdirSync(join(root, 'pages'));
-    const file = join(root, 'pages', 'index.ts');
-    writeFileSync(file, `const l = '//XCUIElementTypeButton[@name="OK"]';`);
-
-    const records = [];
-    const stats = makeStats();
-    processFile(file, { dryRun: true, quiet: true, rootDir: root }, records, stats);
-
-    if (records.length === 1 && records[0].file === 'pages/index.ts') ok();
-    else fail(`processFile rootDir: expected file='pages/index.ts', got '${records[0] && records[0].file}'`);
-
-    // Without rootDir the bare filename is still used (library callers).
-    const bare = [];
-    processFile(file, { dryRun: true, quiet: true }, bare, makeStats());
-    if (bare.length === 1 && bare[0].file === 'index.ts') ok();
-    else fail(`processFile no rootDir: expected file='index.ts', got '${bare[0] && bare[0].file}'`);
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-}
-
-{
-  // skipped_not_xpath has its own counter. Folding it into noChangeNeeded made
-  // the console summary contradict the JSON report for the same run.
-  const stats = makeStats();
-  if (stats.skipped.notXpath === 0) ok();
-  else fail(`makeStats: missing notXpath counter, got ${JSON.stringify(stats.skipped)}`);
-}
-
-// =====================================================================
-// CLI SAFETY — the tool rewrites source in place with no built-in undo, so the
-// two ways it could touch a folder the user never named are asserted here.
-// These run the real binary: the guards live in the `require.main` block, which
-// importing the module deliberately does not execute.
-// =====================================================================
-console.log('— CLI SAFETY —');
-{
-  const { execFileSync } = require('child_process');
-  const cli = join(__dirname, 'xpath-to-class-chain.js');
-
-  // Run the CLI from inside a scratch dir holding ./tests (DEFAULT_TARGET_DIR),
-  // and report whether that fixture survived untouched.
-  const runInFixture = (args) => {
-    const root = mkdtempSync(join(tmpdir(), 'xpath-cli-'));
-    try {
-      mkdirSync(join(root, 'tests'));
-      const file = join(root, 'tests', 'spec.js');
-      const before = 'const a = "//XCUIElementTypeButton[@name=\'Go\']";\n';
-      writeFileSync(file, before);
-      let status = 0;
-      try {
-        execFileSync(process.execPath, [cli, ...args], { cwd: root, stdio: 'pipe', timeout: 20000 });
-      } catch (e) {
-        status = e.status === undefined ? -1 : e.status;
-      }
-      return { status, untouched: readFileSync(file, 'utf8') === before };
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
-  };
-
-  // No arguments at all: previewing DEFAULT_TARGET_DIR is fine, editing it is
-  // not. Typing the bare command to see what a new tool does must be safe.
-  {
-    const { status, untouched } = runInFixture([]);
-    if (status === 0 && untouched) ok();
-    else fail(`CLI SAFETY bare command: exit ${status}, file ${untouched ? 'untouched' : 'MODIFIED'} (expected exit 0, untouched)`);
-  }
-
-  // --write with no folder must be refused outright rather than quietly
-  // promoting DEFAULT_TARGET_DIR into a write target.
-  {
-    const { status, untouched } = runInFixture(['--write']);
-    if (status === 1 && untouched) ok();
-    else fail(`CLI SAFETY bare --write: exit ${status}, file ${untouched ? 'untouched' : 'MODIFIED'} (expected exit 1, untouched)`);
-  }
-
-  // The guard must not block the legitimate form: an explicit folder writes.
-  {
-    const { status, untouched } = runInFixture(['./tests', '--write']);
-    if (status === 0 && !untouched) ok();
-    else fail(`CLI SAFETY explicit --write: exit ${status}, file ${untouched ? 'NOT written' : 'written'} (expected exit 0, written)`);
-  }
-}
-
-// =====================================================================
 // REGEX SAFETY — both scanning regexes previously had two ways to match the
 // same character, so a run of them backtracked exponentially and the scan hung
 // on ordinary files. Each of these completed in ~20s+ before the fix.
 // =====================================================================
 console.log('— REGEX SAFETY —');
 {
+  const { join } = require('path');
   // Run each probe in a child process with a hard timeout. Backtracking that
   // has gone exponential does not return slowly — it does not return at all,
   // so an in-process timing assertion would hang the suite instead of failing
@@ -2247,18 +1356,8 @@ console.log('— REGEX SAFETY —');
   `);
 
   probe('scanner strictRegex (200 backslashes)', `
-    const { processFile, makeStats } = require(${JSON.stringify(join(__dirname, 'lib', 'scanner'))});
-    const { mkdtempSync, writeFileSync, rmSync } = require('fs');
-    const { tmpdir } = require('os');
-    const { join } = require('path');
-    const root = mkdtempSync(join(tmpdir(), 'xpath-redos-'));
-    try {
-      const f = join(root, 'a.js');
-      writeFileSync(f, 'const l = "//XCUIElementTypeButton' + '\\\\'.repeat(200));
-      processFile(f, { dryRun: true, quiet: true }, [], makeStats());
-    } finally {
-      rmSync(root, { recursive: true, force: true });
-    }
+    const { scanText } = require(${JSON.stringify(join(__dirname, 'lib', 'scantext'))});
+    scanText('const l = "//XCUIElementTypeButton' + '\\\\'.repeat(200), '.js');
   `);
 }
 

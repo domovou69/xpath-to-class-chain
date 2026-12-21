@@ -2,6 +2,7 @@
 // Adds the GitHub part of the R corpus (Phase 7) to ios-locators.json from a local cache of
 // downloaded test files: runs the scanner over it (dry run), anonymizes the literals and merges them
 // after the production entries (L001–L573), which keep their ids and get `project` / `lang`.
+// Class chains that are already in the code are not collected: the scanner no longer reads them.
 // Also writes scanner-misses.json: quoted strings with an iOS type that the scanner did not pick up.
 //
 //   node audit/corpus/harvest.js <cacheDir>
@@ -14,8 +15,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const scanner = require('../../lib/scanner');
-const STATUS = require('../../lib/status');
+const { scanText, FILE_EXTENSIONS } = require('../../lib/scanner');
+const { findXpathStrategy } = require('../../lib/strategy');
 
 const PRODUCTION = { project: 'production-codeceptjs', lang: 'JavaScript' };
 
@@ -203,27 +204,26 @@ function main() {
     if (!fs.existsSync(root)) continue;
     for (const file of walk(root)) {
       tally.downloaded++;
-      const records = [];
-      scanner.processFile(file, {
-        dryRun: true, quiet: true, rootDir: root, convert: () => ({ status: STATUS.SKIPPED_NO_CHANGE }),
-      }, records, scanner.makeStats());
       const content = fs.readFileSync(file, 'utf8');
       const ext = path.extname(file).toLowerCase();
+      if (!FILE_EXTENSIONS.includes(ext)) continue;
+      const records = scanText(content, ext).records.filter((r) => r.reason?.code !== 'other-platform');
       const lang = LANG[ext] || ext.slice(1);
-      for (const s of misses(content, new Set(records.map((r) => r.old)))) {
+      for (const s of misses(content, new Set(records.map((r) => r.xpath)))) {
         anon.register(s);
         missed.push({ project: repo, file: path.relative(root, file), lang, source: s, reason: missReason(s) });
       }
       if (!records.length) continue;
       tally.withLocator++;
       for (const r of records) {
-        anon.register(r.old);
+        anon.register(r.xpath);
+        const quote = ["'", '"', '`'].find((q) => content.includes(q + r.xpath + q)) || '"';
         raw.push({
           project: repo,
           lang,
-          quote: ["'", '"', '`'].find((q) => content.includes(q + r.old + q)) || '"',
-          source: r.old,
-          strategy: r.status === STATUS.SKIPPED_XPATH_STRATEGY ? r.reason.replace(/^xpath strategy: /, '').trim() : null,
+          quote,
+          source: r.xpath,
+          strategy: findXpathStrategy(content, content.indexOf(quote + r.xpath + quote), ext)?.marker.trim() ?? null,
         });
       }
     }

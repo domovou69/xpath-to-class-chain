@@ -96,9 +96,9 @@ async function runLoad(load, cases) {
     const rows = [];
     for (const k of cases) {
       const p = prepare(k);
-      const v = p.converted ? await validate(s, k, p) : { ok: false, why: `not converted: ${p.conv.reason || p.conv.status}` };
+      const v = p.converted ? await validate(s, k, p) : { ok: false, why: `not converted: ${p.conv.reason?.message}` };
       if (!v.ok) console.log(`  INVALID ${k.id}: ${v.why}`);
-      rows.push({ id: k.id, shape: k.shape, position: k.position, xpath: p.xpath, chain: p.chain, warning: p.conv.warning, valid: v.ok, why: v.ok ? undefined : v.why, hit: v.hit, xpathMs: [], chainMs: [] });
+      rows.push({ id: k.id, shape: k.shape, position: k.position, xpath: p.xpath, chain: p.chain, warning: p.conv.warnings?.join('; ') || undefined, valid: v.ok, why: v.ok ? undefined : v.why, hit: v.hit, xpathMs: [], chainMs: [] });
     }
     console.log(`  validation done: ${rows.filter(r => r.valid).length}/${rows.length} cases valid`);
     const sourceMs = [];

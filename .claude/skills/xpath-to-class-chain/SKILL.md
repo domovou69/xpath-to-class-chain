@@ -25,31 +25,30 @@ Always run `scripts/convert.js` (Node ≥ 20) before writing any chain yourself.
 
 Prefer `--file` over arguments whenever a locator holds a quote or backtick: shell quoting changes locators silently.
 
-The report has `engine` (where the engine was found), `summary`, and `results[]` with `input`, `status`, and `chain`, `reason`, `warning`, `file` when present.
+The report has `engine` (where the engine was found), `summary`, and `results[]` with `input`, `status`, and `locator`, `warnings`, `reason` { `code`, `message` }, `file`, `line`, `edit` or `blocked` when present. `locator` is the plain class chain: add `-ios class chain:` only where the client reads the strategy from the string (WebdriverIO, CodeceptJS).
 
-Exit code 3 means the engine was not found. Go to **Fallback** below.
+Exit code 3 means the engine was not found or is older than 2.0. Go to **Fallback** below.
 
 ## STEP 2: Inspect each result
 
 | Status | What to do |
 |---|---|
-| `success`, no `warning` | Use `chain` **exactly as returned**. Do not reformat, reorder or "improve" it. |
-| `success` with `warning` (grouped position `(//X)[n]`, `[last()]`) | Use `chain`, but list it under edge cases: WDA counts matches breadth-first and XPath in document order, so the user must check it on the screen. |
-| `skipped_no_change` | Already a valid class chain, or nothing to change. |
-| `skipped_android`, `skipped_not_xpath` | Out of scope: list as untouched. |
-| `skipped_unsupported_logic`, `skipped_validation_failed`, `skipped_xpath_strategy` | Go to STEP 3. |
-| `skipped_unknown_strategy` | `chain` is the conversion, without the prefix. The file was not changed: the string is a constant or a data value. Find where it is used and change the string and the strategy there together. |
+| `exact` | Use `locator` **exactly as returned**. Do not reformat, reorder or "improve" it. |
+| `close` | Use `locator`, but list it under edge cases with its `warnings`: a position `[n]` or `(//X)[n]` can pick another element, so the user must check it on the screen. |
+| `unsupported` | Go to STEP 3. |
+| `ignored` | Out of scope: list as untouched. For a class chain given as input, `repaired` is the fixed or optimized form and `problem` says why there is none. |
+
+With `--scan`, `edit` is what the main CLI would write. `blocked` says why it leaves the file alone: `no-call` (a constant or a data value: find where it is used and change the string and the strategy there together), `call-not-supported` (the call has no class chain form: give the chain *and* the new call), `needs-loose` (`close`: written only with `--loose`), `client-not-supported`, `string-not-writable`.
 
 In the audit the engine produced no wrong chains. Of the real-world locators that have an exact class chain, it converted about 96 % (R 95.8); the remaining ~4 % are the edge cases this step is for. Most of its other skips (97 of 676 locators in total) have no exact class chain at all. A skip means no exact class chain exists or none has been verified on a device. Do not override it with a chain of your own and present that chain as a conversion.
 
-## STEP 3: Expert review of skipped locators
+## STEP 3: Expert review of unsupported locators
 
 For each locator from STEP 2 that needs review:
 
-1. **Explain why** in one or two sentences, from the engine's `reason` and `references/class-chain-rules.md` ("No exact class chain"). Name the construct (`following-sibling::`, `normalize-space()`, an index before a filter, …) and the WDA limitation behind it.
+1. **Explain why** in one or two sentences, from the engine's `reason.message` and `references/class-chain-rules.md` ("No exact class chain"). Name the construct (`following-sibling::`, `normalize-space()`, an index before a filter, …) and the WDA limitation behind it.
 2. **Recommend a fix** from `references/refactoring-playbook.md`, in this order of preference: an accessibility identifier in the app, a different single chain (only with the page source), two lookups in test code, or keeping the XPath. Write sample code in the user's language and framework.
 3. **A candidate chain is optional.** Write one only if the rules give an exact form the engine has not been checked on. Mark it **unverified** and say how to check it: on the device, or with `audit/harness/check.js` when working in this repository. Never mark a hand-written chain as converted.
-4. For `skipped_xpath_strategy`: the string sits in an explicit XPath call (`AppiumBy.xpath(...)`). Give the chain *and* the strategy change together, e.g. `AppiumBy.iOSClassChain("**/…")` without the `-ios class chain:` prefix.
 
 Ask for the page source (`driver.getPageSource()`) when a recommendation depends on the screen's structure. Do not guess the hierarchy.
 
@@ -57,7 +56,7 @@ Ask for the page source (`driver.getPageSource()`) when a recommendation depends
 
 `convert.js` never writes files. When the user asks to apply:
 
-- **Folder or files:** run the main CLI from the engine root printed in the report: `node <engine.root>/xpath-to-class-chain.js <dir>` (preview), then add `--write` after the user agrees. Recommend a clean git working tree so `git diff` is the undo. The CLI skips strings passed to an explicit XPath strategy; edit those by hand together with the strategy call.
+- **Folder or files:** run the main CLI from the engine root printed in the report: `node <engine.root>/xpath-to-class-chain.js <dir>` (preview), then add `--write` after the user agrees. It writes `exact` only; `--loose` adds `close`. Recommend a clean git working tree so `git diff` is the undo. The CLI rewrites the call and the string together; edit `blocked` ones by hand.
 - **A few locators:** edit them directly with the chains from the report.
 - Never apply STEP 3 candidates without the user's explicit agreement.
 
@@ -77,7 +76,7 @@ Structure the answer exactly like this:
 | # | Original XPath | Class Chain | Note |
 |---|---|---|---|
 
-One row per `success` result, with `file` in the note for `--scan`. A `warning` goes in the note as "check position on screen".
+One row per `exact` or `close` result, with `file` in the note for `--scan`. A warning goes in the note as "check position on screen".
 
 ### Requires refactoring / Edge-cases
 

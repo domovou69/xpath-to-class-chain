@@ -1,6 +1,6 @@
 # Refactoring playbook for skipped locators
 
-Use this when `scripts/convert.js` reports a status other than `success`. Every suggestion stays within iOS Class Chain; do not suggest `-ios predicate string`. Code samples are illustrative. Write them in the language and framework of the user's test code.
+Use this when `scripts/convert.js` reports `unsupported` or `blocked`. Every suggestion stays within iOS Class Chain; do not suggest `-ios predicate string`. Code samples are illustrative. Write them in the language and framework of the user's test code.
 
 ## Order of preference
 
@@ -25,8 +25,8 @@ Use this when `scripts/convert.js` reports a status other than `success`. Every 
 | Numeric comparison on text (`@value>5`) | Read the value in test code and compare there. |
 | Unknown attribute (`@text`, `@selected`) | `@text` is `label` or `value` on iOS. `@selected` is not in WDA's page source; use `value` if the control reports state there (switches report `"1"` / `"0"`). Confirm on the page source. |
 | Unknown element type (`XCUIElementTypeLabel`) | Use the real type (`XCUIElementTypeStaticText`). Confirm on the page source. |
-| `skipped_xpath_strategy` (`AppiumBy.xpath("…")`) | Convert the string with the script, then change the call to the class chain strategy in the same edit: Java `AppiumBy.iOSClassChain("**/…")`, Python `AppiumBy.IOS_CLASS_CHAIN`, WebdriverIO `$('-ios class chain:**/…')`. Note the prefix: the strategy call takes the chain without `-ios class chain:`. |
-| `skipped_validation_failed` on an existing chain | Show the validator's reason and the fixed chain if one is obvious; otherwise ask for the page source. |
+| `call-not-supported` or `no-call` (`AppiumBy.xpath("…")`) | Convert the string with the script, then change the call to the class chain strategy in the same edit: Java `AppiumBy.iOSClassChain("**/…")`, Python `AppiumBy.IOS_CLASS_CHAIN`, WebdriverIO `$('-ios class chain:**/…')`. Note the prefix: the strategy call takes the chain without `-ios class chain:`. |
+| `problem` on an existing chain | Show the validator's reason and the fixed chain if one is obvious; otherwise ask for the page source. |
 
 ## Two lookups in test code
 

@@ -1,9 +1,9 @@
 // Scanner contexts: runs the real CLI over a copy of audit/corpus/contexts/ and checks
-// (1) every emitted chain parses in mini-WDA, (2) no rewrite lands inside an XPath-strategy call,
+// (1) every emitted chain parses in mini-WDA, (2) no class chain is left inside an XPath-strategy call,
 // (3) each rewritten file still parses in its own language. The corpus copy is never modified.
 const fs = require('fs'), path = require('path'), { execFileSync, spawnSync } = require('child_process');
 const { ROOT, EMU, out } = require('./paths');
-const { unescapeJs, substitute } = require('./runtime');
+const { substitute } = require('./runtime');
 const CLI = path.join(ROOT, 'xpath-to-class-chain.js');
 const SRC = path.join(ROOT, 'audit/corpus/contexts');
 
@@ -11,22 +11,18 @@ const tree = out('contexts');
 fs.rmSync(tree, { recursive: true, force: true });
 fs.cpSync(SRC, tree, { recursive: true, filter: f => path.basename(f) !== 'expected.json' });
 
-// (1) dry run → report (lands in the cwd) → feed every new chain to mini-WDA
-execFileSync('node', [CLI, tree, '--json'], { cwd: out('.') });
-const rep = JSON.parse(fs.readFileSync(out('xpath-to-class-chain.report.json'), 'utf8'));
+// (1) preview → report → feed every chain to mini-WDA
+const rep = JSON.parse(execFileSync('node', [CLI, tree, '--json'], { maxBuffer: 1e9 }));
 const xml = '<XCUIElementTypeApplication name="AppRoot"><XCUIElementTypeWindow/></XCUIElementTypeApplication>';
-const cases = rep.updated.map((u, i) => {
-  let s = u.new; const tmpl = /\\`/.test(s);
-  s = tmpl ? unescapeJs(substitute(s, new Map([['message', 'm'], ['line', '1'], ['round', '2'], ['name', 'n']]))) : unescapeJs(s);
-  return { id: `${i}|${path.basename(u.file)}`, xml, chain: s.replace(/^-ios class chain:/, '') };
-});
+const values = new Map([['message', 'm'], ['line', '1'], ['round', '2'], ['name', 'n']]);
+const cases = rep.records.filter(r => r.locator).map((r, i) => ({ id: `${i}|${path.basename(r.file)}`, xml, chain: substitute(r.locator, values) }));
 fs.writeFileSync(out('ctxcases.json'), JSON.stringify(cases));
 const res = JSON.parse(execFileSync(EMU, [out('ctxcases.json')]));
 const perFile = {};
 for (const r of res) { const f = r.id.split('|')[1]; (perFile[f] ??= { converted: 0, parses: 0, rejected: 0 }); perFile[f].converted++; Array.isArray(r.chain) ? perFile[f].parses++ : perFile[f].rejected++; }
 
 // (2) + (3) write mode on the copy, then inspect the rewritten files
-execFileSync('node', [CLI, tree, '--write', '--quiet'], { cwd: out('.') });
+execFileSync('node', [CLI, tree, '--write', '--loose']);
 const XPATH_STRATEGY = /\b(?:AppiumBy|MobileBy|By)\.(?:xpath|XPATH)\b|@iOSXCUITFindBy\s*\(\s*xpath\s*=/;
 const syntax = {
   '.js': f => spawnSync('node', ['--check', f]),

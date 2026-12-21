@@ -38,10 +38,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "dry": "node xpath-to-class-chain.js",
-    "write": "node xpath-to-class-chain.js --write",
-    "json": "node xpath-to-class-chain.js --json",
-    "test": "node xpath-to-class-chain.test.js",
+    "test": "node --test xpath-to-class-chain.test.js \"test/*.test.js\"",
     "prepublishOnly": "npm test"
   },
   "files": [

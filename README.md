@@ -20,8 +20,9 @@ Nothing to install. The bare command only previews; review the diff, then add `-
 
 ```bash
 npx xpath-to-class-chain ./tests            # preview
-npx xpath-to-class-chain ./tests --write    # save it
-npx xpath-to-class-chain ./tests --json     # report with every skip and warning
+npx xpath-to-class-chain ./tests --write    # save the exact ones
+npx xpath-to-class-chain ./tests --write --loose   # also the close ones
+npx xpath-to-class-chain ./tests --json     # the report as JSON
 ```
 
 Point `./tests` at the folder with your Appium/XCUITest code (JS/TS, Java, Kotlin, Python, Ruby, C#, PHP, JSON, YAML…). Requires Node.js 24 or newer; no dependencies.
@@ -29,27 +30,33 @@ Point `./tests` at the folder with your Appium/XCUITest code (JS/TS, Java, Kotli
 Or try single XPaths in the [playground](https://domovou69.github.io/xpath-to-class-chain/), in the browser.
 
 ```text
-- //XCUIElementTypeStaticText[@name="Order total"]
-+ -ios class chain:**/XCUIElementTypeStaticText[`name == "Order total"`]
+LoginPage.java
+  12  exact, would change
+    - AppiumBy.xpath  //XCUIElementTypeStaticText[@name='Order total']
+    + AppiumBy.iOSClassChain  "**/XCUIElementTypeStaticText[`name == 'Order total'`]"
 
-- //*[contains(@type,"XCUIElementTypeButton") and contains(@label,"Add to cart")]
-+ -ios class chain:**/XCUIElementTypeButton[`label CONTAINS "Add to cart"`]
-
-- (//XCUIElementTypeButton[@name="product.addToCart"])[2]
-+ -ios class chain:**/XCUIElementTypeButton[`name == "product.addToCart"`][2]
-! grouped position: WDA counts class chain matches breadth-first, XPath in document order,
-  so the element can differ when matches sit at different depths
-
-[skip] skipped_unsupported_logic: //*[@name="Total:"]/following-sibling::*[1]
+cart.spec.ts
+  7  exact, would change
+    - //*[contains(@type,"XCUIElementTypeButton") and contains(@label,"Add to cart")]
+    + '-ios class chain:**/XCUIElementTypeButton[`label CONTAINS "Add to cart"`]'
+  9  close, not changed
+    (//XCUIElementTypeButton[@name="product.addToCart"])[2]
+    class chain: **/XCUIElementTypeButton[`name == "product.addToCart"`][2]
+    warning: grouped position: WDA counts class chain matches breadth-first, XPath in document order, …
+    needs-loose: close: the class chain can differ from the XPath; add --loose to write it
+  11  unsupported
+    //*[@name="Total:"]/following-sibling::*[1]
+    reason: following-sibling axis has no class chain form
 ```
 
 ## What it does
 
-- **Converts** each XPath it can express exactly and validates every chain it emits.
-- **Skips** what has no exact class chain, with a reason: sibling, parent and following axes, unions of different paths, `normalize-space()`, numeric comparison on text, and more.
-- **Warns** where only an approximation exists, such as grouped positions `(//X)[n]`.
-- **Leaves alone** strings passed to an explicit XPath strategy (`AppiumBy.xpath("…")`, `@iOSXCUITFindBy(xpath = …)`, `find_element(AppiumBy.XPATH, …)`), because rewriting them would break the locator.
-- **Reports** strings with no call around them (a Java constant, a JSON or YAML value) with the chain ready, because the strategy is chosen where the string is used. In JS/TS such strings are rewritten: WebdriverIO and CodeceptJS read the strategy from the string.
+- **exact**: the class chain finds the same elements. These are written; every chain is validated first.
+- **close**: it can find something else, such as a position `//X[2]` or `(//X)[n]`. The warning says what; written only with `--loose`.
+- **unsupported**: sibling, parent and following axes, unions of different paths, `normalize-space()`, numeric comparison on text, and more. The reason says why.
+- **ignored**: Android locators.
+- **Changes the call with the string** in Java, Kotlin, Groovy, Python, Ruby and C#: `AppiumBy.xpath("…")` becomes `AppiumBy.iOSClassChain("…")`. In JS/TS a WebdriverIO selector gets the `-ios class chain:` prefix.
+- **Leaves alone, with the class chain in the report,** a string whose strategy is chosen somewhere else: a Java constant, a JSON or YAML value, a JS constant passed to `By.xpath(X)`.
 - **Optimizes** the chain: merges predicates, folds `concat()`, turns `lower-case(@label)="ok"` into `label ==[c] "ok"`.
 
 ## Results
@@ -64,21 +71,19 @@ Full numbers, the LLM comparison and charts: [docs/results.md](docs/results.md).
 ## Use it as a library
 
 ```js
-const { convertXpathToClassChain, STATUS } = require("xpath-to-class-chain");
+const { convert } = require("xpath-to-class-chain");
 
-const { locator, status } = convertXpathToClassChain(
-  '//XCUIElementTypeButton[@name="a" and @enabled="true"]',
-  { optimize: true },
-);
-// status === STATUS.SUCCESS
-// locator === '-ios class chain:**/XCUIElementTypeButton[`name == "a" AND enabled == true`]'
+const { status, locator } = convert('//XCUIElementTypeButton[@name="a" and @enabled="true"]');
+// status === 'exact'
+// locator === '**/XCUIElementTypeButton[`name == "a" AND enabled == true`]'
 ```
 
 Install globally to run it without `npx`: `npm install -g xpath-to-class-chain`.
 
 ## Documentation
 
-- [Reference](docs/reference.md): flags, what gets converted and skipped, the optimizer, the JSON report, device findings, library API, the Claude Code skill, tests
+- [Reference](docs/reference.md): flags, statuses, what converts to what, the optimizer, the JSON report, device findings, library API, the Claude Code skill, tests
+- [Clients](docs/clients.md): the calls that are rewritten, per client
 - [Results](docs/results.md): scores by source, LLM comparison, lookup speed, versions checked
 - [Audit](audit/README.md): how correctness was proven, with all data and scripts
 - [Workflow](docs/workflow.md): how the project is kept correct when Appium, the driver or WDA change, what each check proves, where the rules live
