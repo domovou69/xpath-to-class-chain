@@ -66,6 +66,13 @@ for (const [ext, source, output] of [
   ['.ts', '$(`//XCUIElementTypeCell[.//XCUIElementTypeButton[@name="${name}"]]`)', '$(`-ios class chain:**/XCUIElementTypeCell[$type == "XCUIElementTypeButton" AND name == "${name}"$]`)'],
   ['.js', "$('//XCUIElementTypeButton[@name=\"' + name + '\"]')", "$('-ios class chain:**/XCUIElementTypeButton[`name == \"' + name + '\"`]')"],
   ['.js', '$(`//XCUIElementTypeStaticText[@name="a\nb"]`)', '$(`-ios class chain:**/XCUIElementTypeStaticText[\\`name == "a\\\\nb"\\`]`)'],
+  // the whole argument, though more code follows the string
+  ['.py', 'driver.find_element(AppiumBy.XPATH, "//XCUIElementTypeButton[@name=\'%s\']" % names["a"].x)', 'driver.find_element(AppiumBy.IOS_CLASS_CHAIN, "**/XCUIElementTypeButton[`name == \'%s\'`]" % names["a"].x)'],
+  ['.py', `L = AppiumBy.XPATH, "${DQ}"  # it's (a\nM = 1 + 2`, `L = AppiumBy.IOS_CLASS_CHAIN, "${DC}"  # it's (a\nM = 1 + 2`],
+  ['.rb', `driver.find_element :xpath, '${SQ}' if visible\nx = 1`, `driver.find_element :class_chain, '${SC}' if visible\nx = 1`],
+  // not the argument of an XPath call: a function body, another key
+  ['.js', `it('xpath', async () => $('${SQ}'));`, `it('xpath', async () => $('${PREFIX}${SC}'));`],
+  ['.js', `const L = { a: By.xpath(x), ios: '${SQ}' };`, `const L = { a: By.xpath(x), ios: '${PREFIX}${SC}' };`],
   // the cheap condition goes first, unless it takes its format argument with it
   ['.js', '$(\'//XCUIElementTypeButton[contains(@name,"a") and @label="b"]\')', '$(\'-ios class chain:**/XCUIElementTypeButton[`label == "b" AND name CONTAINS "a"`]\')'],
   ['.java', 'd.findElement(AppiumBy.xpath(String.format("//XCUIElementTypeButton[contains(@name,\'%s\') and @label=\'%s\']", a, b)));', 'd.findElement(AppiumBy.iOSClassChain(String.format("**/XCUIElementTypeButton[`name CONTAINS \'%s\' AND label == \'%s\'`]", a, b)));'],
@@ -125,6 +132,27 @@ for (const [ext, source, ...want] of [
   ['.ts', 'const cell = (n: string) => `//XCUIElementTypeCell[@name="${n}"]`;\nBy.xpath(cell("a"));', 'exact no-call'],
   ['.js', `class P { get ok() { return '${SQ}'; } tap() { return By.xpath(this.ok); } }`, 'exact no-call'],
   ['.js', `const x = ios ? '${SQ}' : '//android.widget.Button';\nBy.xpath(x);`, 'exact no-call', 'ignored other-platform'],
+  // the string is one of several in the argument: the call cannot change for all of them
+  ['.py', `driver.find_element(AppiumBy.XPATH, "${DQ}" if new else "${DQ}")`, 'exact call-not-supported', 'exact no-call'],
+  ['.py', `L = (AppiumBy.XPATH, "${DQ}" or other)`, 'exact call-not-supported'],
+  ['.py', `L = (AppiumBy.XPATH, "//XCUIElementTypeButton[@name='%s']" % n if n else other)`, 'exact call-not-supported'],
+  ['.py', `L = (\n    AppiumBy.XPATH,\n    "${DQ}"\n    if new\n    else other)`, 'exact call-not-supported'],
+  ['.rb', `driver.find_element(:xpath, '${SQ}' || other)`, 'exact call-not-supported'],
+  ['.kt', `driver.findElement(AppiumBy.xpath("${DQ}".takeIf { a } ?: other))`, 'exact call-not-supported'],
+  ['.js', `driver.findElement('xpath', '${SQ}' || other);`, 'exact call-not-supported'],
+  // JS/TS: inside an XPath call, not first in it
+  ['.js', `driver.findElement('xpath', a ? '${SQ}' : '${SQ}');`, 'exact call-not-supported', 'exact call-not-supported'],
+  ['.js', `By.xpath(a ? '${SQ}' : '${SQ}');`, 'exact call-not-supported', 'exact call-not-supported'],
+  ['.js', `By.xpath(custom || '${SQ}');`, 'exact call-not-supported'],
+  ['.js', `By.xpath(pick(a, '${SQ}'));`, 'exact call-not-supported'],
+  ['.js', `I.click({ xpath: a ? '${SQ}' : '${SQ}' });`, 'exact call-not-supported', 'exact call-not-supported'],
+  // a runtime value as a whole condition: a position, or anything else
+  ['.java', `driver.findElement(AppiumBy.xpath("${DQ}[" + i + "]"));`, 'unsupported unreadable-string'],
+  ['.java', `driver.findElement(AppiumBy.xpath(String.format("${DQ}[%d]", i)));`, 'unsupported unreadable-string'],
+  ['.py', `driver.find_element(AppiumBy.XPATH, f"${DQ}[{i}]")`, 'unsupported unreadable-string'],
+  ['.js', '$(`//XCUIElementTypeButton[@name="OK" and ${cond}]`)', 'unsupported unreadable-string'],
+  // joined after the format call
+  ['.java', `By.xpath(String.format("//XCUIElementTypeCell[@name='%s']", a) + "//XCUIElementTypeButton");`, 'unsupported unreadable-string', 'unsupported unreadable-string'],
   // joined with other text
   ['.js', "const cell = '//XCUIElementTypeCell[@name=\"a\"]';\n$(cell + '//XCUIElementTypeButton');", 'exact no-call', 'unsupported unreadable-string'],
   ['.ts', 'const cell = \'//XCUIElementTypeCell[@name="a"]\';\n$(`${cell}//XCUIElementTypeButton`);', 'exact no-call'],
