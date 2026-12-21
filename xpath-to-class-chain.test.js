@@ -1392,7 +1392,18 @@ console.log('— SCANNER: scanText —');
   eq('strategy: record', [strategy.records.length, strategy.records[0].status, strategy.records[0].changed], [1, 'skipped_xpath_strategy', false]);
 
   // the same text in a language the marker list has no entry for is not a strategy call
-  eq('unknown extension converts', scanText(java, '.swift').records[0].status, 'success');
+  eq('unknown extension has no strategy', scanText(java, '.swift').records[0].status, 'skipped_unknown_strategy');
+
+  // no strategy call around the string outside JS/TS: the strategy may still be XPath where the
+  // constant is used, so the text stays and the record carries the chain
+  const constant = `static final String OK = "(//XCUIElementTypeButton[@name='OK'])[2]";\ndriver.findElement(AppiumBy.xpath(OK));`;
+  const bare = scanText(constant, '.java');
+  eq('no strategy: text', bare.content, constant);
+  eq('no strategy: record', [bare.records.length, bare.records[0].status, bare.records[0].changed, bare.records[0].classChain, !!bare.records[0].warning],
+    [1, 'skipped_unknown_strategy', false, "**/XCUIElementTypeButton[`name == 'OK'`][2]", true]);
+  eq('no strategy: stats', [bare.stats.locatorsUpdated, bare.stats.warnings, bare.stats.skipped.unknownStrategy], [0, 0, 1]);
+  // an XPath with no chain keeps its own reason
+  eq('no strategy: unsupported', scanText(`String s = "//XCUIElementTypeCell/following-sibling::XCUIElementTypeCell";`, '.java').records[0].status, 'skipped_unsupported_logic');
 
   // an Android key: counted in stats only, no record
   const androidKey = scanText(`const p = { android: '//XCUIElementTypeButton[@name="a"]' };`, '.js');
@@ -1401,7 +1412,7 @@ console.log('— SCANNER: scanText —');
   // the platform key is a real key: not a comment above the locator; in YAML, the key on
   // the line or the nearest parent by indentation, not any `android:` higher up the file
   const IOS_B = '"//XCUIElementTypeButton"';
-  for (const [name, ext, text, android, updated] of [
+  for (const [name, ext, text, android, ios] of [
     ['js line comment', '.js', `// android: separate file\nconst b = ${IOS_B}\n`, 0, 1],
     ['ts block comment', '.ts', `/**\n * android: not supported\n */\nexport const b = ${IOS_B};\n`, 0, 1],
     ['py hash comment', '.py', `class Login:\n    # android: see android_login.py\n    BUTTON = ${IOS_B}\n`, 0, 1],
@@ -1424,7 +1435,7 @@ console.log('— SCANNER: scanText —');
     ['js comment marker inside a string', '.js', `const L = { url: 'http://x', android: '//*[@name="Login"]' };`, 1, 0],
   ]) {
     const r = scanText(text, ext);
-    eq(`android key: ${name}`, [r.stats.skipped.android, r.stats.locatorsUpdated], [android, updated]);
+    eq(`android key: ${name}`, [r.stats.skipped.android, r.stats.locatorsUpdated + r.stats.skipped.unknownStrategy], [android, ios]);
   }
 
   // the YAML parent lookup is linear: when each list item walked back over all the
@@ -1434,7 +1445,7 @@ console.log('— SCANNER: scanText —');
     for (let i = 0; i < n; i++) list += `  - '//XCUIElementTypeButton[@name="b${i}"]'\n`;
     const started = process.hrtime.bigint();
     const r = scanText(list, '.yml');
-    return [r.stats.locatorsUpdated, Number(process.hrtime.bigint() - started)];
+    return [r.stats.skipped.unknownStrategy, Number(process.hrtime.bigint() - started)];
   };
   const [smallUpdated, small] = timeList(4000);
   const [bigUpdated, big] = timeList(16000);
@@ -1601,10 +1612,10 @@ console.log('— SCANNER: processFile —');
     const records = [];
     const stats = makeStats();
     processFile(file, { dryRun: true, quiet: true }, records, stats);
-    const converted = records.find((r) => r.status === 'success');
+    const converted = records.find((r) => r.status === 'skipped_unknown_strategy');
 
     if (stats.locatorsFound === 2 && stats.skipped.xpathStrategy === 1 && converted
-      && converted.new === "-ios class chain:**/XCUIElementTypeButton[`name == 'OK'`]") ok();
+      && converted.classChain === "**/XCUIElementTypeButton[`name == 'OK'`]") ok();
     else fail(`processFile absolute: ${JSON.stringify(stats)} ${JSON.stringify(records)}`);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -1894,7 +1905,7 @@ console.log('— SCANNER: audit regressions —');
     ['a.php', `$e = $driver->findElement(WebDriverBy::xpath('${SQ}'));`, 'WebDriverBy::xpath('],
   ];
 
-  // Every one of these has no explicit XPath strategy and must keep converting.
+  // JS/TS strings with no explicit XPath strategy must keep converting.
   const CONVERT_CASES_SCANNER = [
     ['a.js', `const a = '${SQ}';`],
     ['a.js', `I.click('${SQ}');`],
@@ -1902,10 +1913,19 @@ console.log('— SCANNER: audit regressions —');
     ['a.js', `const xpath = '${SQ}';`], // a variable name is not a strategy
     ['a.ts', `export const s = () => $('${SQ}');`],
     ['a.ts', 'export const d = () => $(`//XCUIElementTypeButton[@name="${name}"]`);'],
+  ];
+
+  // Elsewhere the prefix in the string selects nothing: the file stays, the chain is reported.
+  const NO_STRATEGY_CASES = [
     ['A.java', `static final String LOC = "${DQ}";`],
-    ['A.java', `String xpath = "${DQ}";`],
+    ['A.kt', `const val LOC = "${DQ}"`],
+    ['A.cs', `const string Loc = "${DQ}";`],
     ['a.py', `LOC = '${SQ}'`],
     ['a.rb', `LOC = '${SQ}'`],
+    ['a.php', `$loc = '${SQ}';`],
+    ['a.json', `{ "ok": "${DQ}" }`],
+    ['a.yml', `ok: "${DQ}"\n`],
+    ['a.properties', `ok="${DQ}"\n`],
   ];
 
   const run = (name, source) => {
@@ -1937,6 +1957,13 @@ console.log('— SCANNER: audit regressions —');
     else fail(`no xpath strategy (${name}) ${JSON.stringify(source)}\n     expected: converted\n     got:      ${after}  stats=${JSON.stringify(stats)}`);
   }
 
+  for (const [name, source] of NO_STRATEGY_CASES) {
+    const { records, stats, after } = run(name, source);
+    if (after === source && stats.locatorsUpdated === 0 && stats.skipped.unknownStrategy === 1
+      && records.length === 1 && records[0].status === STATUS.SKIPPED_UNKNOWN_STRATEGY && records[0].classChain.startsWith('**/')) ok();
+    else fail(`no strategy (${name}) ${JSON.stringify(source)}\n     expected: untouched, reported with the chain\n     got:      ${after}  records=${JSON.stringify(records)}`);
+  }
+
   // Android detection still runs first: an android locator under an XPath
   // strategy stays an Android skip.
   {
@@ -1950,8 +1977,8 @@ console.log('— SCANNER: audit regressions —');
   {
     const source = `driver.findElement(By.xpath("//a")); String loc = "${DQ}";`;
     const { stats, after } = run('A.java', source);
-    if (after !== source && stats.locatorsUpdated === 1 && !stats.skipped.xpathStrategy) ok();
-    else fail(`xpath strategy closed call: expected converted, got ${after}  stats=${JSON.stringify(stats)}`);
+    if (after === source && stats.skipped.unknownStrategy === 1 && !stats.skipped.xpathStrategy) ok();
+    else fail(`xpath strategy closed call: expected no strategy, got ${after}  stats=${JSON.stringify(stats)}`);
   }
 
   // The --json report lists the skip with its reason and counts it in stats.

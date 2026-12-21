@@ -16579,8 +16579,8 @@
  {
   "id": "CTX-store.json",
   "xpath": null,
-  "expected": "convert; JSON stays valid",
-  "actual": "JSON.parse OK; 6/6 converted and parse in WDA, including the 3 escaped-quote entries (`contains(@type,\\\"…\\\")`, RC-S3)",
+  "expected": "must NOT rewrite: the strategy is chosen where the value is used",
+  "actual": "0/6 rewritten: all 6 reported as skipped_unknown_strategy with a chain, including the 3 escaped-quote entries (`contains(@type,\\\"…\\\")`, RC-S3); file byte-identical",
   "status": "scanner",
   "verdict": "CORRECT",
   "shape": "scanner-context",

@@ -128,12 +128,13 @@ Written to `xpath-to-class-chain.report.json` in the current working directory:
   "directory": "D:/repos/your-app/tests",
   "stats": {
     "filesScanned": 12,
-    "locatorsFound": 48,
+    "locatorsFound": 49,
     "locatorsUpdated": 38,
     "warnings": 1,
     "skipped": {
       "android": 0,
       "xpathStrategy": 1,
+      "unknownStrategy": 1,
       "validationFailed": 2,
       "unsupportedLogic": 5,
       "notXpath": 0,
@@ -166,6 +167,13 @@ Written to `xpath-to-class-chain.report.json` in the current working directory:
       "reason": "xpath strategy: AppiumBy.xpath("
     },
     {
+      "file": "pages/Locators.java",
+      "locator": "//XCUIElementTypeButton[@name='OK']",
+      "status": "skipped_unknown_strategy",
+      "reason": "no strategy call around the string: use the class chain with the class chain strategy where the string is used",
+      "classChain": "**/XCUIElementTypeButton[`name == 'OK'`]"
+    },
+    {
       "file": "pages/page.spec.ts",
       "locator": "-ios class chain:**/Btn[`name == \"x`]",
       "status": "skipped_validation_failed",
@@ -177,7 +185,7 @@ Written to `xpath-to-class-chain.report.json` in the current working directory:
 
 `file` is relative to the scanned folder and always uses `/` separators, so reports match across Windows and POSIX.
 
-`warning` is present only on `updated[]` entries whose chain may still select a different element than the XPath. Today that is a grouped position, `(//X)[n]` (see [On the device](#on-the-device)). `stats.warnings` counts them, and the console prints the warning under the diff (`! …`).
+`warning` is present only on `updated[]` and `skipped_unknown_strategy` entries whose chain may still select a different element than the XPath. Today that is a grouped position, `(//X)[n]` (see [On the device](#on-the-device)). `stats.warnings` counts the updated ones, and the console prints the warning under the diff (`! …`).
 
 `reason` says why a locator was skipped: the construct with no class chain form (`following-sibling axis has no class chain form`), the validator's diagnostic for an existing chain, or the strategy found for `skipped_xpath_strategy`. Every skipped XPath carries one; only `skipped_no_change` entries never reach `skipped[]`.
 
@@ -189,6 +197,7 @@ Status values used in `skipped[]`:
 | `skipped_not_xpath`         | Grouped XPath whose outer index isn't a static position, e.g. `(//XCUIElementTypeButton[@name="x"])[position()<=2]`. (Non-locator strings such as URLs are filtered out earlier and never counted at all.) |
 | `skipped_android`           | Locator targets Android UI (`android.widget.*`).                                                                                                                                                           |
 | `skipped_xpath_strategy`    | The string is passed to an explicit XPath strategy (`AppiumBy.xpath(…)`, `(By.XPATH, …)`, …); `reason` names it.                                                                                           |
+| `skipped_unknown_strategy`  | Converted, but outside JS/TS with no strategy call around the string (a constant, a data file). The file is left alone; `classChain` holds the chain without the `-ios class chain:` prefix. Use it with the class chain strategy where the string is used. If WebdriverIO reads the string from a data file, add the prefix. |
 | `skipped_unsupported_logic` | XPath uses an axis or function Class Chain can't express.                                                                                                                                                  |
 | `skipped_validation_failed` | Output didn't pass NSPredicate validation, even after the optimizer pass.                                                                                                                                  |
 | `skipped_no_change`         | Already a valid class chain; nothing to do.                                                                                                                                                                |
@@ -258,7 +267,8 @@ Status values used in `skipped[]`:
 | A descendant test that the element itself could pass: `//XCUIElementTypeCell[.//*[@name="x"]]`, `//*[.//XCUIElementTypeButton]`, `//XCUIElementTypeCell[.//XCUIElementTypeCell]`. A chain's `[$…$]` also tests the element itself, so `.//` is converted only when both steps name a type and the types differ                                                                                                                                                                                                                                                                                      | `skipped_unsupported_logic` |
 | An index before a filter, `//XCUIElementTypeCell[2][@name="a"]` — XPath indexes each parent's children first; a chain filters first                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `skipped_unsupported_logic` |
 | `//android.widget.*`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `skipped_android`           |
-| A string passed straight to an explicit XPath strategy: `AppiumBy.xpath("…")`, `@iOSXCUITFindBy(xpath = "…")` (Java, Kotlin, Groovy), `find_element(AppiumBy.XPATH, '…')` (Python), `MobileBy.XPath("…")` (C#), `find_element(:xpath, '…')` (Ruby), `{ xpath: '…' }` / `findElement('xpath', '…')` (JS/TS), `WebDriverBy::xpath('…')` (PHP). Rewriting only the string would leave the strategy at XPath and break the locator. The full list is in [`lib/strategy.js`](lib/strategy.js). A string kept in a variable or constant and passed to the call later is not recognised and still converts | `skipped_xpath_strategy`    |
+| A string passed straight to an explicit XPath strategy: `AppiumBy.xpath("…")`, `@iOSXCUITFindBy(xpath = "…")` (Java, Kotlin, Groovy), `find_element(AppiumBy.XPATH, '…')` (Python), `MobileBy.XPath("…")` (C#), `find_element(:xpath, '…')` (Ruby), `{ xpath: '…' }` / `findElement('xpath', '…')` (JS/TS), `WebDriverBy::xpath('…')` (PHP). Rewriting only the string would leave the strategy at XPath and break the locator. The full list is in [`lib/strategy.js`](lib/strategy.js). A JS/TS string kept in a variable and passed to such a call later is not recognised and still converts | `skipped_xpath_strategy`    |
+| A string with no strategy call around it outside JS/TS: `static final String OK = "…"`, a JSON or YAML value. The report carries the chain | `skipped_unknown_strategy` |
 | Already a valid `-ios class chain:…`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `skipped_no_change`         |
 
 The scanner also gates strings starting with `//` through `isLikelyIosLocator` — protocol-relative URLs (`//cdn.example.com/lib.js`), comments lifted into strings, and plain paths are left untouched even if they live inside a `'…'`/`"…"`/`` `…` `` literal.
@@ -339,7 +349,8 @@ const { scanText } = require('xpath-to-class-chain');
 const { content, records, stats } = scanText(sourceText, '.java', { optimize: true });
 // content: the text with the converted locators; records: one { changed, old, new, status, reason, warning }
 // per locator found. The extension picks the XPath-strategy markers, so a string passed to
-// AppiumBy.xpath("…") is left alone and reported as skipped_xpath_strategy.
+// AppiumBy.xpath("…") is left alone and reported as skipped_xpath_strategy; a constant in
+// such a language is reported as skipped_unknown_strategy with its classChain.
 ```
 
 `walkDir`, `processFile` and `makeStats` (the file walk, the read and the atomic write around `scanText`) are exported too; the CLI is built from them.

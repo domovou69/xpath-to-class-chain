@@ -202,7 +202,7 @@ Notes on `fix/scanner-xpath-strategy`:
   - PHP: php-webdriver `WebDriverBy::xpath(`.
   - Data and config files and Swift/Objective-C have no markers. Plain strings, WebdriverIO `$('//…')` and CodeceptJS `{ ios: '//…' }` still convert.
 - A marker counts only when it ends right before the string, but it may sit on an earlier line (multi-line calls and annotations). An XPath call that closed earlier on the same line does not count. Android detection still runs first.
-- Limitation: a string held in a variable or constant and passed to `By.xpath(…)` elsewhere is not recognised and is still rewritten.
+- Limitation: a string held in a variable or constant and passed to `By.xpath(…)` elsewhere is not recognised. Outside JS/TS it is no longer rewritten but reported with its chain (`skipped_unknown_strategy`); in JS/TS it still is.
 - `Strategy.java` and `strategy.py`: 0/8 rewritten each, both files byte-identical after `--write`; `insideXpathStrategy` 8 → 0. Both are CORRECT. The other four context files are unchanged.
 - No corpus or spec verdict changed. No root causes are left, so the penalty is 0 and R and S equal their raw scores.
 - Regression tests: 53 more checks in the scanner section (`SCANNER: audit regressions`): 40 strategy markers across all languages, 10 strings that must still convert, the Android and closed-call cases, and the `--json` report.

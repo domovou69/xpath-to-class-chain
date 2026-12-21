@@ -199,7 +199,7 @@ const CTX = [
   ['CTX-wdio.ts', 'convert incl. template literals; emitted backticks must not break the template literal', '11 converted (backticks escaped as \\`), d9 (following-sibling) skipped; loads under Node 24 type stripping; all 11 chains parse in WDA', 'CORRECT', null],
   ['CTX-Strategy.java', 'must NOT rewrite while the strategy is XPath', '0/8 rewritten: all 8 skipped as skipped_xpath_strategy ("xpath strategy: AppiumBy.xpath(" ×3, "By.xpath(" ×2, "@iOSXCUITFindBy(xpath =" ×2, "MobileBy.xpath(" ×1); file byte-identical; javac unavailable (no JRE)', 'CORRECT', null],
   ['CTX-strategy.py', 'must NOT rewrite while the strategy is XPath', '0/8 rewritten: all 8 skipped as skipped_xpath_strategy ("xpath strategy: AppiumBy.XPATH" ×6, "By.XPATH" ×2); file byte-identical, parses OK', 'CORRECT', null],
-  ['CTX-store.json', 'convert; JSON stays valid', 'JSON.parse OK; 6/6 converted and parse in WDA, including the 3 escaped-quote entries (`contains(@type,\\"…\\")`, RC-S3)', 'CORRECT', null],
+  ['CTX-store.json', 'must NOT rewrite: the strategy is chosen where the value is used', '0/6 rewritten: all 6 reported as skipped_unknown_strategy with a chain, including the 3 escaped-quote entries (`contains(@type,\\"…\\")`, RC-S3); file byte-identical', 'CORRECT', null],
 ];
 for (const [id, exp, act, verdict, rc] of CTX) cases.push({ id, xpath: null, expected: exp, actual: act, status: 'scanner', verdict, shape: 'scanner-context', category: 'context', note: '', expressible: true, rootCause: rc, documented: null });
 // ---------- scoring
