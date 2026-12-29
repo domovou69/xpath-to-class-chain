@@ -30,7 +30,7 @@ Condensed from this repository's audit: `audit/coverage-report.md`, `audit/llm/p
 - A missing attribute fails an XPath comparison but is `nil` in NSPredicate: `@a!="v"` → `a != nil AND a != "v"`; `[@a]` → `a != nil`; `not(@a="v")` → `NOT (a == "v")`.
 - `[@enabled=true()]` (also `visible`, `accessible`) only tests that the attribute exists; WDA always writes it, so it becomes no predicate. `contains(@enabled,"false")` → `enabled == false`. Never `CONTAINS` on a boolean attribute: WDA raises an error.
 - `<` and `>` only on numeric attributes (`rect.*`, `index`). On text (`name`, `label`, `value`) there is no exact form: `value.doubleValue` reads `"10abc"` as 10, XPath reads it as NaN.
-- `@text` and `@selected` are not in the XML WDA searches; `text()` and `.` as text have no chain form.
+- `@text` is not a WDA attribute: no chain form. `@selected` and `text()` are not in the XML WDA searches, so the XPath finds nothing; the engine converts them as `close` (`selected == true`; `label == "v" OR value == "v"`). `.` as text has no chain form.
 - AND binds tighter than OR in both languages. Put parentheses around every AND group inside an OR, and around an OR combined with another `[…]`.
 
 ## Text functions
@@ -39,7 +39,7 @@ Condensed from this repository's audit: `audit/coverage-report.md`, `audit/llm/p
 - `lower-case(x)="v"`, `upper-case(x)="V"` → `x ==[c] "v"`. `contains` over `lower-case(x)`, `upper-case(x)` or `translate(x, "A..Z", "a..z")` → `CONTAINS[c]`. Only with an ASCII literal already in the case the function produces.
 - `matches(x, p)` with no flags and no regex metacharacters → `CONTAINS`; flag `i` → `CONTAINS[c]`; any other `p` → `MATCHES "(?s:.*)(?-s:p)(?s:.*)"` (XPath searches inside the string; `MATCHES` must match the whole string and its `.` matches a line break).
 
-## No exact class chain (the engine skips these)
+## No class chain (the engine reports these as `unsupported`)
 
 | XPath construct | Why |
 |---|---|
@@ -47,16 +47,18 @@ Condensed from this repository's audit: `audit/coverage-report.md`, `audit/llm/p
 | `ancestor::` other than `//T1[p]/ancestor::T2` with two different types | `[$…$]` also tests the element itself; `ancestor::X[1]` (nearest) has no form. |
 | `[.//X[…]]` where the element itself could match (`*` or the same type on both steps); child tests `[X]`, `[./X]` | Same: `[$…$]` includes the element itself. |
 | `last()`, `position()`, `count()` inside a step; an index before a filter (`X[2][@a="v"]`) | XPath indexes per parent before filtering; a chain filters first. |
-| Union `a \| b` of different shapes | Only unions of `//T[p]` that differ in the predicate join into one `OR`. |
+| Union `a \| b` of longer paths | Only unions of single steps `//T[p]` join into one `OR` (different types: `type == …` on `*`). |
 | `normalize-space()`, `string-length()` | `MATCHES` treats a no-break space as a space; `.length` counts UTF-16 units. |
 | `matches()` with flags other than `i`, a space in the pattern, a pattern that matches the empty string | Device behaviour differs from XPath. |
 | `replace()`, `tokenize()`, `string-join()` | No NSPredicate equivalent. |
 | A numeric comparison on text (`@value>5`) | See Attributes. |
 | An unknown attribute (`@text`) or element type | WDA raises `FBUnknownAttributeException` or reads the type as `Other`. |
-| A string passed to an explicit XPath strategy (`AppiumBy.xpath("…")`, `@iOSXCUITFindBy(xpath = …)`) | Changing only the string breaks the call. Change the strategy and the string together. |
+
+A string passed to an explicit XPath strategy (`AppiumBy.xpath("…")`, `@iOSXCUITFindBy(xpath = …)`): changing only the string breaks the call. Change the strategy and the string together, as the main CLI does.
 
 ## Device facts
 
+- **A position on a step counts over all matches.** `//X[n]` → `**/X[n]` is `close`: XPath counts inside each parent and can find several elements, the chain finds one.
 - **Grouped positions count breadth-first.** `(//X)[n]` → `**/X[n]` and `(//X)[last()]` → `**/X[-1]` are converted with a warning. XPath counts in document order and WDA counts breadth-first. They agree only when all matches sit at the same depth (e.g. rows of one list). Check each one on its screen.
 - **Text normalization.** `==` and XPath compare code points. `CONTAINS` and `BEGINSWITH` treat canonically equivalent text as equal. `MATCHES` and `[c]` compare NFKC text: fullwidth letters, ligatures, `ß` (for `[c]`) and the Kelvin sign fold to ASCII. Conversions are exact only for text without such characters.
 - **Selector errors look like "element not found".** appium-xcuitest-driver 12.16.0 turns WDA's `400 invalid selector` into `[]` / "no such element". An invalid chain therefore looks like a missing element.
