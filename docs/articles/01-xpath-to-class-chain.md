@@ -23,6 +23,8 @@ npx xpath-to-class-chain ./tests          # preview the diff
 npx xpath-to-class-chain ./tests --write  # apply it
 ```
 
+> **Update, December 2026:** in version 2.0.0, `--write` changes only exact locators; add `--loose` to change the close ones too, such as the grouped position `(//X)[2]` in the example below. The preview output also looks different now, and Node.js 24 or newer is required. The numbers in this post were measured with 1.x.
+
 ---
 
 **Contents**
