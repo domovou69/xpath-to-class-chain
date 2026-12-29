@@ -17,13 +17,14 @@ Use this when `scripts/convert.js` reports `unsupported` or `blocked`. Every sug
 | `parent::` / `..` / `ancestor::` with an index | Select the container directly by its own attributes, or use `[$…$]` on the container with a *different* inner type: `**/XCUIElementTypeCell[$type == "XCUIElementTypeStaticText" AND name == "Item 3"$]`. |
 | Descendant predicate that would match the element itself (`//Cell[.//*[@name="x"]]`) | Name the inner type so that it differs from the outer one: `**/XCUIElementTypeCell[$type == "XCUIElementTypeStaticText" AND name == "x"$]`. Confirm the inner type on the page source. |
 | `last()` / `position()` inside a step, index before a filter | Filter first, then index the filtered list: ``**/XCUIElementTypeCell[`name BEGINSWITH "row"`][-1]``. Explain that this counts the filtered matches breadth-first, not per parent; it is a different locator, not a conversion. Or find all matches in test code and pick by index there. |
-| Grouped position with a warning (`(//X)[n]`) | Converted, but check on the screen. If the matches sit at different depths, anchor the index to their common parent: `**/XCUIElementTypeTable/XCUIElementTypeCell[3]`. |
+| Position with a warning (`(//X)[n]`, `//X[n]`) | Converted, but check on the screen. If the matches sit at different depths, anchor the index to their common parent: `**/XCUIElementTypeTable/XCUIElementTypeCell[3]`. |
 | Union `a \| b` | Look up both chains in test code and take the first found, or split into two locators with their own names. |
 | `normalize-space()` | Ask whether the label really holds extra whitespace. If not, use `==`. If it does, fix the label in the app or keep the XPath. |
 | `string-length()` | No chain form. Keep the XPath or test the length in code after the lookup. |
 | `matches()` beyond the converted forms | Keep the XPath, or replace the regex with `BEGINSWITH` / `CONTAINS` if the user accepts a looser match. |
 | Numeric comparison on text (`@value>5`) | Read the value in test code and compare there. |
-| Unknown attribute (`@text`, `@selected`) | `@text` is `label` or `value` on iOS. `@selected` is not in WDA's page source; use `value` if the control reports state there (switches report `"1"` / `"0"`). Confirm on the page source. |
+| Unknown attribute (`@text`) | `@text` is `label` or `value` on iOS. Confirm on the page source. |
+| `@selected`, `text()` with a warning | Converted as `close`: the XPath finds nothing, the chain can. Use `value` if the control reports state there (switches report `"1"` / `"0"`). Confirm on the page source. |
 | Unknown element type (`XCUIElementTypeLabel`) | Use the real type (`XCUIElementTypeStaticText`). Confirm on the page source. |
 | `call-not-supported` or `no-call` (`AppiumBy.xpath("…")`) | Convert the string with the script, then change the call to the class chain strategy in the same edit: Java `AppiumBy.iOSClassChain("**/…")`, Python `AppiumBy.IOS_CLASS_CHAIN`, WebdriverIO `$('-ios class chain:**/…')`. Note the prefix: the strategy call takes the chain without `-ios class chain:`. |
 | `problem` on an existing chain | Show the validator's reason and the fixed chain if one is obvious; otherwise ask for the page source. |

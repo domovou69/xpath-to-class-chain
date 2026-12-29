@@ -15,7 +15,7 @@ Converts Appium XCUITest XPath locators to `-ios class chain` selectors. A deter
 
 ## STEP 1: Run the deterministic engine
 
-Always run `scripts/convert.js` (Node ≥ 20) before writing any chain yourself. It is read-only and prints one JSON report on stdout.
+Always run `scripts/convert.js` (Node ≥ 24) before writing any chain yourself. It is read-only and prints one JSON report on stdout.
 
 | Input | Command |
 |---|---|
@@ -25,9 +25,9 @@ Always run `scripts/convert.js` (Node ≥ 20) before writing any chain yourself.
 
 Prefer `--file` over arguments whenever a locator holds a quote or backtick: shell quoting changes locators silently.
 
-The report has `engine` (where the engine was found), `summary`, and `results[]` with `input`, `status`, and `locator`, `warnings`, `reason` { `code`, `message` }, `file`, `line`, `edit` or `blocked` when present. `locator` is the plain class chain: add `-ios class chain:` only where the client reads the strategy from the string (WebdriverIO, CodeceptJS).
+The report has `engine` (where the engine was found), `summary`, `errors` (files not read) and `results[]`. Each result has `status`, for `exact` and `close` also `locator` and `warnings`, for the others `reason` { `code`, `message` }. A pasted locator has `input` and `findElement` (true: the first element is right, so in a `findElement` call it is exact). With `--scan`: `file`, `line`, `xpath`, and either `edit` or `blocked` { `code`, `message` }. `locator` is the plain class chain: add `-ios class chain:` only where the client reads the strategy from the string (WebdriverIO, CodeceptJS).
 
-Exit code 3 means the engine was not found or is older than 2.0. Go to **Fallback** below.
+Exit codes: 0 done; 1 wrong arguments; 2 some files could not be read: the report is complete for the rest, name the files in `errors` to the user; 3 the engine was not found or is older than 2.0: go to **Fallback** below.
 
 ## STEP 2: Inspect each result
 
@@ -38,7 +38,7 @@ Exit code 3 means the engine was not found or is older than 2.0. Go to **Fallbac
 | `unsupported` | Go to STEP 3. |
 | `ignored` | Out of scope: list as untouched. For a class chain given as input, `repaired` is the fixed or optimized form and `problem` says why there is none. |
 
-With `--scan`, `edit` is what the main CLI would write. `blocked` says why it leaves the file alone: `no-call` (a constant or a data value: find where it is used and change the string and the strategy there together), `call-not-supported` (the call has no class chain form: give the chain *and* the new call), `needs-loose` (`close`: written only with `--loose`), `client-not-supported`, `string-not-writable`.
+With `--scan`, `edit` is what the main CLI would write by default; add `--loose` to see what it would write with `--loose`, only when the user asks for the close ones too. `blocked` says why it leaves the file alone: `no-call` (a constant or a data value: find where it is used and change the string and the strategy there together), `call-not-supported` (the call has no class chain form: give the chain *and* the new call), `needs-loose` (`close`: written only with `--loose`), `client-not-supported`, `string-not-writable`.
 
 In the audit the engine produced no wrong chains. Of the real-world locators that have an exact class chain, it converted about 96 % (R 95.8); the remaining ~4 % are the edge cases this step is for. Most of its other skips (97 of 676 locators in total) have no exact class chain at all. A skip means no exact class chain exists or none has been verified on a device. Do not override it with a chain of your own and present that chain as a conversion.
 

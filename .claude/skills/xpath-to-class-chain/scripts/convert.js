@@ -8,12 +8,16 @@
 //   node convert.js --stdin < locators.txt  same, from stdin
 //   node convert.js --scan ./src            source files, as the main CLI sees them
 //
-// Exit codes: 0 report printed, 2 bad usage, 3 engine not found or older than 2.0 (the skill then
-// falls back to the rules in references/class-chain-rules.md).
+// Statuses and codes are those of contract/README.md. A scanned locator also has `edit` (what --write would save) or
+// `blocked` (why the file is left alone).
+//
+// Exit codes, 0-2 as in contract/README.md: 0 done, 1 wrong arguments, 2 some files could not be read (the report is still
+// printed, with `errors`), 3 engine not found or older than 2.0 (the skill then falls back to the
+// rules in references/class-chain-rules.md).
 const { existsSync, readFileSync } = require('fs');
 const { dirname, join, resolve } = require('path');
 
-const USAGE = `Usage: convert.js [--file <list> | --stdin | --scan <file-or-dir>] [locator ...]`;
+const USAGE = `Usage: convert.js [--loose] [--file <list> | --stdin | --scan <file-or-dir>] [locator ...]`;
 
 // Where the engine comes from, in order: an explicit checkout, the repository
 // this skill ships in, an installed npm package (local, then global).
@@ -63,29 +67,31 @@ function convertOne(input, lib) {
 
 function main(argv) {
   const args = [...argv];
-  let lines = [];
+  const lines = [];
   let scanTarget = null;
+  let loose = false; // with --scan, `close` locators count as written too; only when the user asks for it
   while (args.length) {
     const a = args.shift();
     if (a === '-h' || a === '--help') { console.log(USAGE); return 0; }
+    if (a === '--loose') { loose = true; continue; }
     if (a === '--file') {
       const f = args.shift();
-      if (!f) { console.error(USAGE); return 2; }
-      lines.push(...readFileSync(f, 'utf8').split(/\r?\n/));
+      if (!f) { console.error(USAGE); return 1; }
+      try { lines.push(...readFileSync(f, 'utf8').split(/\r?\n/)); } catch (e) { console.error(`Cannot read ${f}: ${e.code || e.message}`); return 1; }
     } else if (a === '--stdin') {
       lines.push(...readFileSync(0, 'utf8').split(/\r?\n/));
     } else if (a === '--scan') {
       scanTarget = args.shift();
-      if (!scanTarget) { console.error(USAGE); return 2; }
+      if (!scanTarget) { console.error(USAGE); return 1; }
     } else if (a.startsWith('--')) {
       console.error(`Unknown flag: ${a}\n${USAGE}`);
-      return 2;
+      return 1;
     } else {
       lines.push(a);
     }
   }
   const inputs = lines.map(unquote).filter(Boolean);
-  if (!inputs.length && !scanTarget) { console.error(USAGE); return 2; }
+  if (!inputs.length && !scanTarget) { console.error(USAGE); return 1; }
 
   const engine = findEngine();
   if (!engine) {
@@ -99,18 +105,22 @@ function main(argv) {
   }
 
   const results = inputs.map(i => convertOne(i, lib));
+  const errors = [];
   if (scanTarget) {
     const target = resolve(scanTarget);
-    if (!existsSync(target)) { console.error(`Not found: ${target}`); return 2; }
-    const report = lib.scanPath(target);
-    results.push(...report.records.map(({ xpath, ...r }) => ({ input: xpath, ...r })));
-    for (const e of report.errors) console.error(`Not processed: ${e.file}: ${e.error}`);
+    if (!existsSync(target)) { console.error(`Not found: ${target}`); return 1; }
+    const report = lib.scanPath(target, { loose });
+    results.push(...report.records);
+    errors.push(...report.errors);
   }
 
-  const summary = { total: results.length };
-  for (const status of ['exact', 'close', 'unsupported', 'ignored']) summary[status] = results.filter(r => r.status === status).length;
-  console.log(JSON.stringify({ engine: { source: engine.source, version: engine.version, root: engine.root }, summary, results }, null, 2));
-  return 0;
+  const n = of => results.filter(of).length;
+  const summary = {
+    ...Object.fromEntries(['exact', 'close', 'unsupported', 'ignored'].map(status => [status, n(r => r.status === status)])),
+    edits: n(r => r.edit), blocked: n(r => r.blocked),
+  };
+  console.log(JSON.stringify({ engine: { source: engine.source, version: engine.version, root: engine.root }, summary, results, errors }, null, 2));
+  return errors.length ? 2 : 0;
 }
 
 process.exitCode = main(process.argv.slice(2));
