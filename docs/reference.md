@@ -80,7 +80,8 @@ Runtime values in the string (`${x}`, `%s`, `{0}`, `{x}` in f-strings, `#{x}`, `
 value outside it, a Java text block and a Kotlin raw string are `unsupported`, code `unreadable-string`.
 
 The tool knows only the names it can see: a JS/TS constant that code outside the scanned folder uses as an XPath is rewritten.
-Point the tool at the whole test project.
+Point the tool at the whole test project. Names are not told apart by file: if one of two constants called `save` is passed to
+`By.xpath`, both are left alone.
 
 ### Warnings
 
