@@ -921,6 +921,67 @@ Each model is shown twice: with the plain Phase 4 prompt (task text and one exam
 4. A higher effort does not pay: Opus is flat from `low`, Sonnet gains most from `low` to `medium` and Haiku gets worse above `medium`. `max` costs 2–4× and up to 6× the time of the level below for at most +3.3 S (Sonnet), and it spends 80–90 % of its tokens on thinking. Opus `max` did not finish (see Excluded above).
 5. Recommendation: convert with the converter, which never emits a wrong chain. For the locators it skips, a model helps (opus / low or sonnet / low), but its chains need the harness or a device check before they replace the XPath.
 
+## Claude 5.6 at effort medium
+
+Opus 5.6 and Sonnet 5.6 got the Phase 4 task on the same 678 locators (2026-12-30), one run each, and are compared with the Phase 4 runs of 5.5 at effort `medium`. iOS class chain only.
+
+### Setup
+
+As in [Phase 4](#plain-llms-vs-the-converter-phase-4): the same `input.json`, the same [`llm/prompt.md`](llm/prompt.md) with no rules or hints, the same isolation in [`llm/run.js`](llm/run.js) (an empty temp folder, tools `Read` and `Write`, no settings, hooks, MCP, memory or session; no internet tool and no copy of the repository). The only change to the runner is the two new model keys, `sonnet56` and `opus56`. Both runs returned all 678 entries with no permission denial.
+
+The stored 5.5 answers and today's converter were scored again with the same `score.js` as the new answers. Their verdicts are identical to the stored ones. The new scores are in [`llm/scores/rescored-56/`](llm/scores/rescored-56/); the older files in `llm/scores/` are not changed.
+
+### Results
+
+R and S are [scoring v2](#scoring-v2-and-q): WRONG and INVALID earn -1. The Phase 4 tables use v1, where they earn 0, so the v1 pair is given too.
+
+| | Converter | Sonnet 5.5 | Sonnet 5.6 | Opus 5.5 | Opus 5.6 |
+|---|---|---|---|---|---|
+| CORRECT | 527 | 513 | 523 | 518 | 527 |
+| DRIFT (approximate) | 52 | 40 | 42 | 42 | 43 |
+| WRONG | 0 | 4 | 4 | 1 | 3 |
+| INVALID (WDA rejects the chain) | 0 | 3 | 3 | 3 | 0 |
+| Skipped, rightly | 97 | 104 | 100 | 103 | 100 |
+| Skipped, though a chain exists (GAP) | 0 | 12 | 3 | 9 | 2 |
+| Not judged (WDA rejects the XPath) | 0 | 0 | 1 | 0 | 1 |
+| Excluded from the input | 2 | 2 | 2 | 2 | 2 |
+| **R / S (v2)** | **96.0 / 93.6** | 93.7 / 74.9 | 94.7 / 83.2 | 94.7 / 81.2 | 95.4 / 87.6 |
+| R / S (v1) | 96.0 / 93.6 | 94.1 / 77.6 | 95.1 / 85.9 | 95.1 / 81.9 | 95.4 / 88.6 |
+| Wall time, min | seconds | 5.3 | 4.4 | 8.5 | 5.9 |
+| Input tokens, with cache | — | 358k | 169k | 414k | 170k |
+| Output tokens | — | 58k | 52k | 66k | 53k |
+| of which thinking | — | 15k | 10k | 20k | 11k |
+| Cost, $ (CLI, API equivalent) | — | 1.05 | 0.95 | 2.33 | 1.94 |
+
+No run reaches the converter on R or S. The corpus part of Opus 5.6 has no WRONG and no INVALID chain; its three wrong chains are all spec cases.
+
+### Errors, 5.6 against 5.5
+
+WRONG and INVALID; "right", "GAP" and "skip" are what the other model did on the same case.
+
+| Case | XPath | Sonnet 5.5 | Sonnet 5.6 | Opus 5.5 | Opus 5.6 |
+|---|---|---|---|---|---|
+| F03 | `//XCUIElementTypeCell[.//*[@name="x"]]` | WRONG | WRONG | WRONG | WRONG |
+| H02 | `//*[matches(@name,"^a.c$")]` | WRONG | WRONG | GAP | WRONG |
+| H09 | `//*[string-join(tokenize(@label," "),"-")="a-b"]` | WRONG | WRONG | right skip | WRONG |
+| B02 | `//XCUIElementTypeButton[@label!="a"]` | WRONG | right | right | right |
+| B16 | `//XCUIElementTypeButton[@enabled=true()]` | GAP | WRONG | right | right |
+| G05, L119, L162 | a line break inside a literal | INVALID | INVALID | INVALID | right |
+
+- **Sonnet 5.6** fixes B02 (`label != nil AND …`) and breaks B16: it writes ``enabled == 1``, but `@enabled=true()` holds for every element that has the attribute. It still copies a raw line break into the predicate.
+- **Opus 5.6** writes the line break as the two characters `\n`, which fixes all three INVALID chains. Its new errors, H02 and H09, come from trying where Opus 5.5 skipped: 5.5 said the driver has no `matches()` or `tokenize()`.
+- **F03** is wrong in all four runs: `$name == "x"$` also matches the element itself.
+- **GAP:** Sonnet goes from 12 to 3 (A04, B11, B14), Opus from 9 to 2 (A04, B11). Six of Opus 5.5's nine were H01-H06, the same belief about XPath functions.
+
+Both 5.6 runs gave a proven chain for H07, C06 and C07, which the converter skips. These cases are outside the S denominator and do not change a score. Both also wrote a chain for H08 (`tokenize(…)[2]`); WDA in the emulator rejects the XPath, so it is not judged.
+
+### Limits
+
+- **Possible training contamination.** The repository, this report and the articles, with answers to many of these cases, have been public since mid-October 2026 and may be in the 5.6 training data. A better score than 5.5 does not show by itself that the model got better at the task.
+- **One run per model.** A difference of 1-2 points means nothing; repeated runs in Phase 5 varied by about ±3 points of S.
+- **Different CLI.** 5.5 ran on Claude Code 2.1.296 in October, 5.6 on 2.1.358. Input tokens, and so cost and time, are not a clean model comparison.
+- The verdicts come from mini-WDA, not from a device.
+
 ## Device check (Phase 5, C1)
 
 Phase 4 left two kinds of candidate. The first are forms that only the models emit (`MATCHES`, `[c]`, `.length`, `$…$` for `descendant::` / `ancestor::`, B16 without a predicate). The second are forms the converter already emits but that Phase 4 marked as doubtful (`value.doubleValue`, `rect.x`, `index`, `hittable`). C1 runs both against the XPath on LocatorLab, on the simulator and on the iPhone, and also checks two XPath behaviours of WDA (`XCUIElementTypeAny`, `[-1]` for `last()`). The converter and the harness were not changed, so R and S are unchanged (no row in "Progress since Phase 1"). Results: `device/results-c1.json` (simulator), `device/results-c1-device.json` (iPhone); cases: `device/cases-c1.json`.
