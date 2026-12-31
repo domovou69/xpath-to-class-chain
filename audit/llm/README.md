@@ -15,6 +15,7 @@ Haiku, Sonnet and Opus convert the 678 locators of `../coverage-cases.json` when
 | `analyze.js` | Cross tables and `analysis/errors.json` |
 | `analysis/` | `run.js` + `prompt.md`: the text analysis by Opus; `analysis.md` is its output |
 | `scores/rescored-56/` | The converter, the 5.5 medium runs (October, and `-4` again on the CLI of the 5.6 runs) the 5.6 medium runs and the 5.0 `low` runs, scored together with one `score.js` (it writes to `scores/`; the files were moved here) |
+| `chart-generations.py` | The chart of article 2 by model generation → `../llm-chart-generations.svg` (the PNG in `docs/articles/img/` is a headless Chrome screenshot of it at scale 2) |
 | `out/`, `scores/` | Raw run records (CLI metadata, merged output) and per-case verdicts. `out/failed/` holds two runs that failed for reasons outside the model (session limit, network) and were rerun |
 | `stage1.log` | Log of the runs |
 
