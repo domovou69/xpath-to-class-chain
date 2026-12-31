@@ -1,7 +1,7 @@
 ---
 title: "XPath to iOS Class Chain: can Claude do it instead of a converter?"
 published: true
-description: "I gave the same 678 Appium XPath locators to Claude Opus, Sonnet and Haiku (three generations, every effort level, with and without a rules prompt) and scored their class chains with the same WDA-based checks as my converter."
+description: "I gave the same 678 Appium XPath locators to Claude Opus, Sonnet and Haiku (several generations, every effort level, with and without a rules prompt) and scored their class chains with the same WDA-based checks as my converter."
 tags: ios, appium, testing, ai
 # cover_image: upload img/cover-02.png in the dev.to editor
 ---
@@ -16,10 +16,10 @@ docs/results.md and audit/llm/scores/*.json.
 
 ## TL;DR
 
-- **No model beat the converter.** The best Claude run reached 96.7 % of the converter's usable chains on 676 locators and was ahead of it on none.
-- **Without rules, every model run made wrong chains** (4 to 59 per run, the converter 0). A prompt with the rules brought Opus 5.5 and Sonnet 5.5 to **zero**.
+- **No model beat the converter.** The best run (Opus 5.6) reached 98.4 % of the converter's usable chains.
+- **Without rules, every model run made wrong chains** (1 to 59 per run, the converter 0). A prompt with the rules brought Opus 5.5 and Sonnet 5.5 to **zero**.
 - **Use the latest model at `low` or `medium` effort, with the rules.** `max` cost up to 4.6× more than `medium` for a few points; older generations were slower and made more mistakes.
-- **Update, Claude 5.6:** on real locators Opus made no wrong chain even with a plain request, so [you mostly don't need a converter](#update-claude-56) for a one-off migration.
+- **Update, Claude 5.6:** almost level with the converter on real locators (95 against 96). For a one-off migration [a model plus a check can be enough](#update-claude-56).
 
 ---
 
@@ -43,9 +43,9 @@ So I asked Claude to do the same job and scored the answers with the same checks
 
 ## Update: Claude 5.6
 
-I gave Opus 5.6 and Sonnet 5.6 the same plain request, and ran 5.5 again beside them (effort `medium`, one run each, same current Claude Code). The 4.6 and 5 points on the chart are the runs from [Older models](#older-models). Scoring is the same as below.
+I gave Opus 5.6 and Sonnet 5.6 the same plain request, and ran 5.5 again beside them (effort `medium`, one run each, same current Claude Code). The 4.6 and 5 points on the chart are the runs from [Older models](#older-models), at effort `low`. Scoring is the same as below.
 
-![Do you still need a converter? Mostly not: Opus and Sonnet 4.6, 5, 5.5, 5.6 against the converter](img/llm-chart-generations.png)
+![Claude 5.6 almost matches the converter on real locators: Opus and Sonnet 4.6, 5, 5.5, 5.6 against the converter](img/llm-chart-generations.png)
 
 | Model         | R        | S        | Wrong, real | Wrong, edge | Min     | Cost  |
 | ------------- | -------- | -------- | ----------- | ----------- | ------- | ----- |
@@ -57,7 +57,11 @@ I gave Opus 5.6 and Sonnet 5.6 the same plain request, and ran 5.5 again beside 
 
 "Real" are the 563 locators from real test suites (the R score), "edge" are the 115 artificial cases built to be hard (the S score).
 
-**Do you still need a converter? For a one-off migration, mostly not.** With no instructions, Claude 5.6 handles real locators almost as well as the converter. What is left are rare edge cases.
+**Do you still need a converter? For a one-off migration, maybe not:** Opus 5.6 made no wrong chain on 563 real locators. That is one run, so check the chains before you use them.
+
+Sonnet 5.6 still broke 2 real locators (a line break inside the text). The other mistakes are in edge cases.
+
+The converter and its data were public before 5.6, so the models may have seen some answers.
 
 ---
 
@@ -170,7 +174,7 @@ The wrong chains are not random. The same five mistakes come back from run to ru
 
 The models also skip things they could convert: with the plain request, Opus at every level refused `matches()`, `ends-with()` and `lower-case()` as "XPath 2.0 functions". WDA registers them as XPath extensions, so they are valid locators on the driver.
 
-The other direction exists too. In the first runs, some model found an exact chain for 30 locators that the converter at that time skipped or only approximated (unions as one `OR` predicate, `not()`, quotes and backticks inside literals, string functions). I added those forms to the converter after checking them with the emulator and, where they depend on how XCTest evaluates a predicate, on a simulator and an iPhone. So the LLM runs made the converter better, and after that no model was ahead of it on any locator.
+The other direction exists too. In the first runs, some model found an exact chain for 30 locators that the converter at that time skipped or only approximated (unions as one `OR` predicate, `not()`, quotes and backticks inside literals, string functions). I added those forms to the converter after checking them with the emulator and, where they depend on how XCTest evaluates a predicate, on a simulator and an iPhone. So the LLM runs made the converter better, and after that none of those runs was ahead of it on any locator.
 
 ## A prompt with rules
 
@@ -192,7 +196,7 @@ Each model is shown twice: with the plain request, and with the rules (change fr
 - **S went up** by 5 (Opus), 16 (Sonnet) and 8 (Haiku), and the three models came closer to each other.
 - **Why Opus stays at 96.7 % of the converter.** The rules fixed 12 locators: 3 of its 4 wrong chains and 9 skips of things WDA supports (`matches()`, `ends-with()`, `lower-case()`, `@x`, `@index`, `XCUIElementTypeAny`). But the model also got more careful and skipped 12 others: 7 have no exact chain, so skipping them is right, and 5 the converter does convert (`self::`, a union of two types, a partial type name, an absolute path with indexes, an index inside parentheses). 12 in, 12 out; the 4th wrong chain became a correct skip.
 - **Opus and Sonnet made no wrong chains.** Haiku still made two kinds of mistake (one of them four times), so it needs a check.
-- **Still no model is ahead of the converter** on any locator. With one run per model, differences of about 3 points in S are noise.
+- **Still no model is ahead of the converter** on any locator. With one run per model, small differences in S are noise.
 
 {% details How the rules prompt was built %}
 
@@ -202,8 +206,8 @@ It took three versions, each changing one rule. The first version had no wrong c
 
 ## What I would use
 
-1. **The converter first.** It is free, offline, takes seconds, gives the same answer every time and made no wrong chain. Nothing a model did was better.
-2. **A model only for what the converter skips**, and only the latest generation: Opus 5.5 or Sonnet 5.5 at `low` or `medium`, with [the rules](https://github.com/domovou69/xpath-to-class-chain/blob/main/audit/llm/prompt-v4.md) in the prompt. Haiku 5.5 is six times cheaper, but even with the rules it made wrong chains. Most skips have no exact chain at all, so expect the model to explain why rather than to convert.
+1. **The converter first.** It is free, offline, takes seconds, gives the same answer every time and made no wrong chain. Nothing a model did was better. For a one-off migration, Opus 5.6 plus a check of every chain is a fair alternative.
+2. **A model only for what the converter skips**, and only the latest generation: Opus 5.5 or Sonnet 5.5 (5.6 was not tested with the rules) at `low` or `medium`, with [the rules](https://github.com/domovou69/xpath-to-class-chain/blob/main/audit/llm/prompt-v4.md) in the prompt. Haiku 5.5 is six times cheaper, but even with the rules it made wrong chains. Most skips have no exact chain at all, so expect the model to explain why rather than to convert.
 3. **Check every chain a model writes** on its screen (or with the [harness](https://github.com/domovou69/xpath-to-class-chain/tree/main/audit/harness)) before it replaces the XPath.
 4. **Do not pay for `max`.** It costs several times more, takes up to six times longer and gave at most a few points of S.
 
@@ -211,10 +215,9 @@ If you use Claude Code, the repository has a [skill](https://github.com/domovou6
 
 ## Limits
 
-- One run per model and effort level. Run-to-run variation was measured only in passing: about 3 points of S.
+- One run per model and effort level. Runs can differ a lot: Sonnet 5.5 at `medium` scored S 77.6, then 64.0.
 - Only Claude models. Other LLMs were not tested.
 - The converter, this article and its data were public before the 5.6 runs, so the 5.6 models may have seen some of the answers in training.
-- A second run of the same model can differ a lot: Sonnet 5.5 scored S 77.6 in its first run at `medium` and 64.0 in the new one.
 - The judge is the WDA emulator. The converter's chains were checked on a simulator and an iPhone; the forms only the models wrote (`MATCHES`, `[c]`, `$…$` with `ancestor::`) mostly were not.
 - The edge cases are deliberately unusual. On a typical test suite the gap between a model and the converter is the R column: about 1 point.
 - The whole list went in one request. Smaller batches may behave differently (Sonnet 4.6 only worked that way).

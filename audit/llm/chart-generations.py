@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws ../llm-chart-generations.svg: S (edge cases) by Claude generation against the converter,
-with wrong chains (real and edge), output tokens, time and cost per run. Same size and type as llm-chart-efforts.svg.
+with wrong chains (real and edge), output tokens, time and cost per run.
 Usage: python3 chart-generations.py
 Numbers: coverage-report.md, "Claude 5.6 at effort medium" (scoring v1, as in article 2)."""
 import os
@@ -16,35 +16,34 @@ X = [108, 190, 272, 354]
 def py(s): return 344 - (s - 40) * 274 / 60
 
 def text(x, y, s, cls, anchor='start'): return f'<text class="{cls}" x="{x}" y="{y:.1f}" text-anchor="{anchor}">{s}</text>'
-def row(y, skip, edge, real, tok, mins, cost, cls):
-    return ''.join(text(x, y, v, cls, 'end') for x, v in zip((544, 590, 638, 746, 782, 826), (skip, edge, real, tok, mins, cost)))
+COLS = (556, 606, 684, 738, 784, 834, 886)   # right edges: skip, wrong (edge), wrong (real), tokens, thinking, min, cost
+def row(y, vals, cls): return ''.join(text(x, y, v, cls, 'end') for x, v in zip(COLS, vals))
 
-o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 446" width="840" height="446" role="img" aria-label="Do you still need a converter? Mostly not">',
+o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 446" width="900" height="446" role="img" aria-label="Claude 5.6 almost matches the converter on real locators">',
      '''<style>
   svg { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
   .t1 { fill: #0b0b0b; font-size: 16px; font-weight: 600; }
   .t2 { fill: #898781; font-size: 11px; }
   .sub { fill: #52514e; font-size: 12px; }
   .hd { fill: #52514e; font-size: 12px; font-weight: 700; }
-  .lab { fill: #52514e; font-size: 13px; }
+  .lab { fill: #52514e; font-size: 13px; font-variant-numeric: tabular-nums; }
   .name { fill: #0b0b0b; font-size: 13px; font-weight: 600; }
   .v { font-size: 13px; font-weight: 600; }
-  .grid { stroke: #e1e0d9; } .axis { stroke: #c3c2b7; } .ref { stroke: #0b0b0b; stroke-dasharray: 4 4; }
+  .grid { stroke: #e1e0d9; } .rule { stroke: #c3c2b7; } .axis { stroke: #c3c2b7; } .ref { stroke: #0b0b0b; stroke-dasharray: 4 4; }
   .c-opus { fill: #2a78d6; } .c-sonnet { fill: #eb6834; } .dot { stroke: #fcfcfb; stroke-width: 2; }
   .l-opus { stroke: #2a78d6; } .l-sonnet { stroke: #eb6834; }
 </style>''',
-     '<rect width="840" height="446" rx="8" fill="#fcfcfb"/>',
-     text(70, 28, 'Do you still need a converter? Mostly not', 't1'),
-     text(70, 48, 'On real locators Claude 5.6 scores 95 of 100 with no instructions, the converter 96. The gap is in rare edge cases.', 'sub'),
-     text(22, 207, 'Score on edge cases', 't2', 'middle').replace('<text ', '<text transform="rotate(-90 22 207)" ')]
+     '<rect width="900" height="446" rx="8" fill="#fcfcfb"/>',
+     text(70, 28, 'Claude 5.6 almost matches the converter on real locators', 't1'),
+     text(70, 48, 'XPath → iOS class chain, plain request. Real locators: Opus 95.4, Sonnet 95.1, converter 96.0. Edge cases: chart.', 'sub'),
+     text(22, 207, 'Score on edge cases (of 100)', 't2', 'middle').replace('<text ', '<text transform="rotate(-90 22 207)" ')]
 for s in range(40, 101, 20):
     o.append(f'<line class="grid" x1="70" x2="400" y1="{py(s):.1f}" y2="{py(s):.1f}"/>' + text(62, py(s) + 4, s, 't2', 'end'))
 o.append('<line class="axis" x1="70" x2="400" y1="344" y2="344"/><line class="axis" x1="70" x2="70" y1="70" y2="344"/>')
 o += [text(x, 364, g, 'name', 'middle') for x, g in zip(X, GENS)]
 o += [text(x, 379, d, 't2', 'middle') for x, d in zip(X, DATES)]
-o.append(text(231, 398, 'Claude generation and release month', 't2', 'middle'))
 o.append(f'<line class="ref" x1="70" x2="400" y1="{py(CONV):.1f}" y2="{py(CONV):.1f}"/>'
-         + text(76, py(CONV) - 8, f'<tspan class="name">Converter</tspan> {CONV} · free · first release Oct 2026', 'sub'))
+         + text(76, py(CONV) - 8, f'<tspan class="name">Converter</tspan> {CONV} · free · Oct 2026', 'sub'))
 for name, key, pts in LINES:
     o.append(f'<polyline class="l-{key}" fill="none" stroke-width="2" points="' + ' '.join(f'{x},{py(p[0]):.1f}' for x, p in zip(X, pts)) + '"/>')
     for x, (s, *_) in zip(X, pts):
@@ -55,16 +54,20 @@ for name, key, pts in LINES:
         if key == 'sonnet' and x == X[-1]: tx, ty = x + 31, y + 9   # clear of its own line
         o.append(f'<circle class="dot c-{key}" cx="{x}" cy="{y:.1f}" r="6"/>'
                  + text(tx, ty, s, f'v c-{key}', 'middle'))
-o.append(text(560, 66, 'edge cases', 'hd', 'middle') + text(624, 66, 'real', 'hd', 'middle'))
-o.append(row(82, 'skip', 'wrong', 'wrong', 'tokens (thinking)', 'min', 'cost', 'hd'))
-y = 108
+o.append(text(606, 78, 'Edge cases (115)', 'hd', 'end') + text(684, 78, 'Real (563)', 'hd', 'end') + text(784, 78, 'tokens', 'hd', 'end'))
+o.append('<line class="rule" x1="504" x2="606" y1="84" y2="84"/><line class="rule" x1="620" x2="684" y1="84" y2="84"/>')
+o.append(row(100, ('skip', 'wrong', 'wrong', '', '(thinking)', 'min', 'cost'), 'hd'))
+y = 126
+o.append(text(437, y, 'Converter', 'name') + row(y, (0, 0, 0, '–', '', 'seconds', 'free'), 'lab'))
+y += 32
 for name, key, pts in LINES:
-    o.append(f'<circle class="c-{key}" cx="425" cy="{y - 4}" r="6"/>' + text(437, y, name, 'name'))
     for gen, (_, (real, edge), skip, tok, mins, cost) in zip(GENS, pts):
+        o.append(f'<circle class="c-{key}" cx="425" cy="{y - 4.5}" r="5"/>' + text(437, y, f'{name} {gen}', 'lab')
+                 + row(y, (skip, edge, real, *tok.split(), mins, f'${cost:.2f}'), 'lab'))
         y += 22
-        o.append(text(437, y, f'{name} {gen}', 'lab') + row(y, skip, edge, real, tok, mins, f'${cost:.2f}', 'lab'))
-    y += 34
-o.append(text(70, 420, '<tspan font-weight="600">Real</tspan>: 563 locators from real test suites. <tspan font-weight="600">Edge</tspan>: 115 artificial cases built to be hard.', 't2'))
-o.append(text(70, 436, '<tspan font-weight="600">Skip</tspan>: skipped though a chain exists.', 't2'))
+    y += 10
+b = lambda s: f'<tspan font-weight="600">{s}</tspan>'
+o.append(text(70, 402, f'{b("Real")}: locators from real test suites. {b("Edge cases")}: artificial, built to be hard. {b("Skip")}: skipped, though a chain exists. {b("Wrong")}: finds other elements or is invalid.', 't2'))
+o.append(text(70, 420, 'One run per model; the same model can differ by 14 points. Effort: 4.6 and 5 low, 5.5 and 5.6 medium.', 't2'))
 o.append('</svg>')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'llm-chart-generations.svg'), 'w').write('\n'.join(o) + '\n')
