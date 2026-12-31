@@ -43,9 +43,9 @@ So I asked Claude to do the same job and scored the answers with the same checks
 
 ## Update: Claude 5.6
 
-I gave Opus 5.6 and Sonnet 5.6 the same plain request, and ran 5.5 again beside them (effort `medium`, one run each, same current Claude Code). The 5 points on the chart are the runs from [Older models](#older-models). Scoring is the same as below.
+I gave Opus 5.6 and Sonnet 5.6 the same plain request, and ran 5.5 again beside them (effort `medium`, one run each, same current Claude Code). The 4.6 and 5 points on the chart are the runs from [Older models](#older-models). Scoring is the same as below.
 
-![Do you still need a converter? Mostly not: Opus and Sonnet 5, 5.5, 5.6 against the converter](img/llm-chart-generations.png)
+![Do you still need a converter? Mostly not: Opus and Sonnet 4.6, 5, 5.5, 5.6 against the converter](img/llm-chart-generations.png)
 
 | Model         | R        | S        | Wrong, real | Wrong, edge | Min     | Cost  |
 | ------------- | -------- | -------- | ----------- | ----------- | ------- | ----- |
