@@ -1,0 +1,3109 @@
+{
+ "model": "qwen4",
+ "modelId": "qwen/qwen4-35b-a3b",
+ "effort": "high",
+ "run": "c100",
+ "chunked": 100,
+ "via": "openrouter",
+ "wallMs": 685236,
+ "error": null,
+ "cli": {
+  "total_cost_usd": 0.027237551999999998,
+  "usage": {
+   "input_tokens": 30895,
+   "output_tokens": 152119,
+   "output_tokens_details": {
+    "thinking_tokens": 121161
+   }
+  }
+ },
+ "chunks": [
+  {
+   "chunk": 1,
+   "provider": "Darkbloom",
+   "served": "qwen/qwen4-35b-a3b",
+   "wallMs": 166391,
+   "costUsd": 0.004282872,
+   "tries": [
+    {
+     "error": null,
+     "missing": 0,
+     "wallMs": 166388,
+     "costUsd": 0.004282872,
+     "usage": {
+      "input": 4561,
+      "output": 28982,
+      "thinking": 24386
+     }
+    }
+   ]
+  },
+  {
+   "chunk": 2,
+   "provider": "PrimeIntellect",
+   "served": "qwen/qwen4-35b-a3b",
+   "wallMs": 25552,
+   "costUsd": 0.00206505,
+   "tries": [
+    {
+     "error": null,
+     "missing": 0,
+     "wallMs": 25549,
+     "costUsd": 0.00206505,
+     "usage": {
+      "input": 4689,
+      "output": 10691,
+      "thinking": 6166
+     }
+    }
+   ]
+  },
+  {
+   "chunk": 3,
+   "provider": "PrimeIntellect",
+   "served": "qwen/qwen4-35b-a3b",
+   "wallMs": 36679,
+   "costUsd": 0.00348957,
+   "tries": [
+    {
+     "error": null,
+     "missing": 0,
+     "wallMs": 36674,
+     "costUsd": 0.00348957,
+     "usage": {
+      "input": 4551,
+      "output": 18628,
+      "thinking": 13890
+     }
+    }
+   ]
+  },
+  {
+   "chunk": 4,
+   "provider": "PrimeIntellect",
+   "served": "qwen/qwen4-35b-a3b",
+   "wallMs": 51961,
+   "costUsd": 0.00406272,
+   "tries": [
+    {
+     "error": null,
+     "missing": 0,
+     "wallMs": 51955,
+     "costUsd": 0.00406272,
+     "usage": {
+      "input": 4450,
+      "output": 21829,
+      "thinking": 17358
+     }
+    }
+   ]
+  },
+  {
+   "chunk": 5,
+   "provider": "PrimeIntellect",
+   "served": "qwen/qwen4-35b-a3b",
+   "wallMs": 70660,
+   "costUsd": 0.00534252,
+   "tries": [
+    {
+     "error": null,
+     "missing": 0,
+     "wallMs": 70655,
+     "costUsd": 0.00534252,
+     "usage": {
+      "input": 4588,
+      "output": 28916,
+      "thinking": 24365
+     }
+    }
+   ]
+  },
+  {
+   "chunk": 6,
+   "provider": "Wafer",
+   "served": "qwen/qwen4-35b-a3b",
+   "wallMs": 304345,
+   "costUsd": 0.00526494,
+   "tries": [
+    {
+     "error": null,
+     "missing": 0,
+     "wallMs": 304341,
+     "costUsd": 0.00526494,
+     "usage": {
+      "input": 4540,
+      "output": 28493,
+      "thinking": 23867
+     }
+    }
+   ]
+  },
+  {
+   "chunk": 7,
+   "provider": "PrimeIntellect",
+   "served": "qwen/qwen4-35b-a3b",
+   "wallMs": 29648,
+   "costUsd": 0.00272988,
+   "tries": [
+    {
+     "error": null,
+     "missing": 0,
+     "wallMs": 29642,
+     "costUsd": 0.00272988,
+     "usage": {
+      "input": 3516,
+      "output": 14580,
+      "thinking": 11129
+     }
+    }
+   ]
+  }
+ ],
+ "output": [
+  {
+   "id": "x001",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"Cocutozu cupiz bika mipunaco mi dom Vufutopim keb bi ra’v jebura mi homusabasofek dom vale dosu zov varu ra.\"`]"
+  },
+  {
+   "id": "x002",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"DacinIjaVudaKecemoRisu.jecejIvoge\" AND label CONTAINS \"Pajap ditar\"`]"
+  },
+  {
+   "id": "x003",
+   "skip": true,
+   "reason": "Uses the following-sibling axis plus a child axis to reach a neighbour of another element; class chain has no sibling/axis navigation."
+  },
+  {
+   "id": "x004",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Jeb fabis tuve\"`]"
+  },
+  {
+   "id": "x005",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Leba mazejuz\"`]"
+  },
+  {
+   "id": "x006",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Pejun, Lenapa gusuri, RI\"`]"
+  },
+  {
+   "id": "x007",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"• Za zov cuba jumumol teg zihuruni birel, bika jumumol lojo nezate ruliv teg zefub birel.\"`]"
+  },
+  {
+   "id": "x008",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Vq1\"`]"
+  },
+  {
+   "id": "x009",
+   "skip": true,
+   "reason": "Needs case-insensitive substring matching via translate(); class chain string comparisons (CONTAINS/LIKE) are case-sensitive and it has no translate/string functions."
+  },
+  {
+   "id": "x010",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Fecirim\"`]"
+  },
+  {
+   "id": "x011",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Jeb fej\" AND label CONTAINS \"rolafa\"`]"
+  },
+  {
+   "id": "x012",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Vale\"`]"
+  },
+  {
+   "id": "x013",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Galufaz Poz Gohaz figuleni\"`]"
+  },
+  {
+   "id": "x014",
+   "skip": true,
+   "reason": "preceding-sibling axis — class chain cannot navigate sibling axes."
+  },
+  {
+   "id": "x015",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Tete Vq1\" AND label CONTAINS \"pako geviv\" AND label CONTAINS \"Vq2\" AND label CONTAINS \"Bevef Daw\"`]"
+  },
+  {
+   "id": "x016",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"a\" OR label == \"b\"`]"
+  },
+  {
+   "id": "x017",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Zucubamo wojav\"`]"
+  },
+  {
+   "id": "x018",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Dobe monuw teg\" AND enabled == 1`]"
+  },
+  {
+   "id": "x019",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Hero Sosedeki laciwuj\"`]"
+  },
+  {
+   "id": "x020",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label CONTAINS \"TI\"`]"
+  },
+  {
+   "id": "x021",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`(name == \"WefaniBedufeDanu.gotePebazoh\" AND label == \"Kabih\") OR name == \"HetepUriZoviZoniHapa.dijivOdozev\"`]"
+  },
+  {
+   "id": "x022",
+   "skip": true,
+   "reason": "following:: axis (all buttons after an element in document order) — class chain has no axis support."
+  },
+  {
+   "id": "x023",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Dab je tafiz\"`]"
+  },
+  {
+   "id": "x024",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Vebavuh Zumeh\"`]"
+  },
+  {
+   "id": "x025",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"• Ror wadutosa, tolacocat nivere goz felawuhuh wepes mi bika tazeviz lojo la muho je bika fabis tuve. Fojo zir foba fivipag 3 goz 5 heciboz lide je kuwub bika nofe tazeviz.\"`]"
+  },
+  {
+   "id": "x026",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Meb cumetakov\"`]"
+  },
+  {
+   "id": "x027",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"a\" AND name == \"b\"`]"
+  },
+  {
+   "id": "x028",
+   "chain": "-ios class chain:**/XCUIElementTypeCell/XCUIElementTypeButton"
+  },
+  {
+   "id": "x029",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Zaruzegi tazeviz gatejese\"`]"
+  },
+  {
+   "id": "x030",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`value == \"c\" AND (name == \"a\" OR label == \"b\")`]"
+  },
+  {
+   "id": "x031",
+   "skip": true,
+   "reason": "following-sibling axis — class chain cannot navigate sibling axes."
+  },
+  {
+   "id": "x032",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Vq1\"`]"
+  },
+  {
+   "id": "x033",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Nozod hom\"`]"
+  },
+  {
+   "id": "x034",
+   "skip": true,
+   "reason": "Selects the first element of the flattened result list; class chain has no positional indexing into result sets."
+  },
+  {
+   "id": "x035",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Bihi Vq1\"`]"
+  },
+  {
+   "id": "x036",
+   "skip": true,
+   "reason": "Uses XPath 2.0 string functions (tokenize/string-join) on @label; class chain has no string functions or tokenization."
+  },
+  {
+   "id": "x037",
+   "skip": true,
+   "reason": "Positional selection of the first XCUIElementTypeTextField; class chain cannot reproduce result-set/positional indexing."
+  },
+  {
+   "id": "x038",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"tete(Vq1\" AND label CONTAINS \"Petor Vq2\"`]"
+  },
+  {
+   "id": "x039",
+   "skip": true,
+   "reason": "following-sibling axis — class chain cannot navigate sibling axes."
+  },
+  {
+   "id": "x040",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"WefaniBedufeDanu.gotePebazoh\" AND label == \"Kizik Nabu\"`]"
+  },
+  {
+   "id": "x041",
+   "skip": true,
+   "reason": "position() <= 2 filters the first two elements of the result list; class chain cannot filter by position in the result set."
+  },
+  {
+   "id": "x042",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Fecirim!\"`]"
+  },
+  {
+   "id": "x043",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"TOS, Lenapa gusuri, RI\"`]"
+  },
+  {
+   "id": "x044",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Veg monuw\"`]"
+  },
+  {
+   "id": "x045",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Diteda\"`]"
+  },
+  {
+   "id": "x046",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`value CONTAINS \"Zov cuba wedahaviwejofa kudez je doso mi bunuv werog. Teg sosedeki camenup, fojo tazeviz so sid juraja.\"`]"
+  },
+  {
+   "id": "x047",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"kabih pefu\"`]"
+  },
+  {
+   "id": "x048",
+   "skip": true,
+   "reason": "last() selects the final element of the result list; class chain has no last/positional selection."
+  },
+  {
+   "id": "x049",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"je vap bika zucubamo?\"`]"
+  },
+  {
+   "id": "x050",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"a?\"`]"
+  },
+  {
+   "id": "x051",
+   "chain": "-ios class chain:**/XCUIElementTypeProgressIndicator[`label CONTAINS \"2 ho 3\"`]"
+  },
+  {
+   "id": "x052",
+   "skip": true,
+   "reason": "Uses the parent:: axis (plus descendant path) — class chain cannot navigate parent/sibling axes."
+  },
+  {
+   "id": "x053",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"true\"`]"
+  },
+  {
+   "id": "x054",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"WefaniBedufeDanu.zuzavilEgawiv\" AND label == \"Namatir wepes\"`]"
+  },
+  {
+   "id": "x055",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"buwupudaSomukac\"`]"
+  },
+  {
+   "id": "x056",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Galufaz Poz Gohaz hilubodamo\"`]"
+  },
+  {
+   "id": "x057",
+   "skip": true,
+   "reason": "Parent step plus following-sibling axis — class chain cannot navigate axes."
+  },
+  {
+   "id": "x058",
+   "skip": true,
+   "reason": "XPath union (|) whose second branch depends on whether an element exists anywhere in the app; class chain has no union and no global existence/negation test."
+  },
+  {
+   "id": "x059",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Dozur, ti hibimaw rorefek fojo dosu\"`]"
+  },
+  {
+   "id": "x060",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`value CONTAINS \"Vq1\" AND enabled == 1`]"
+  },
+  {
+   "id": "x061",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"vosuzAnomeMevoja\"`]"
+  },
+  {
+   "id": "x062",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`value CONTAINS \"di milif dom keb t bafot fej tapu. Foba t wocega je potepiv kop sepuwep, hu gure nasavaje nofu lebojemi.\"`]"
+  },
+  {
+   "id": "x063",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Dab je dobe\"`]"
+  },
+  {
+   "id": "x064",
+   "skip": true,
+   "reason": "Selects the second element of the result list; class chain has no positional/result-set indexing."
+  },
+  {
+   "id": "x065",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Kajosa Podu Pefu 2 - Tival t Setizur - Poz £1L-£5L\"`]"
+  },
+  {
+   "id": "x066",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Vq1\" AND name CONTAINS \"Dobe teg\"`]"
+  },
+  {
+   "id": "x067",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Menob\"`]"
+  },
+  {
+   "id": "x068",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"lohu_reneg_zugo\"`]"
+  },
+  {
+   "id": "x069",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"rolafa desuz figuleni\"`]"
+  },
+  {
+   "id": "x070",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Leba\" AND enabled == 1`]"
+  },
+  {
+   "id": "x071",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Vagu sefasi\"`]"
+  },
+  {
+   "id": "x072",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Riza Vozime Dina\"`]"
+  },
+  {
+   "id": "x073",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Hicepe bihi\"`]"
+  },
+  {
+   "id": "x074",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"WefaniBedufeDanu.gotePebazoh\" AND label == \"Doso mi\"`]"
+  },
+  {
+   "id": "x075",
+   "chain": "-ios class chain:**/XCUIElementTypeCell[`visible == 1`]/XCUIElementTypeButton"
+  },
+  {
+   "id": "x076",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Dom colusegoma goz kijical hu dewusines pelu fajoni ce je tonodo goz pobupat gecupiribem dulacoci fuhemoka je zov ri dom Hijareci Logozeb sufaket goz Keb, goz ri fufug fugowome. Heti cog dere nuna je wasaj dom kic zov kizik ri, hu je wasaj dom genilut zov foba zenu zov kizik ri su lu\"`]"
+  },
+  {
+   "id": "x077",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name == \"FetuwozaNihelavAvuv.hamahiduZefopihi\"`]"
+  },
+  {
+   "id": "x078",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Tete Vq1\" AND label CONTAINS \"Bevef Daw\" AND label CONTAINS \"mazejuz\"`]"
+  },
+  {
+   "id": "x079",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Pako geviv: Vq1, figuleni\"`]"
+  },
+  {
+   "id": "x080",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Galufaz Poz Gohaz, Lenapa gusuri, RI\"`]"
+  },
+  {
+   "id": "x081",
+   "skip": true,
+   "reason": "contains(text(),…) matches text-node children, which XCUITest elements do not expose; class chain can only compare element attributes (name/label/value), not text content."
+  },
+  {
+   "id": "x082",
+   "skip": true,
+   "reason": "following-sibling axis — class chain cannot navigate sibling axes."
+  },
+  {
+   "id": "x083",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Petor Vq1, Tete Vq2\"`]"
+  },
+  {
+   "id": "x084",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == 'say \"hi\"'`]"
+  },
+  {
+   "id": "x085",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name CONTAINS \"VegAluGezamIrez.kusibEtapAjijo\"`]"
+  },
+  {
+   "id": "x086",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Zufeh & Hezujolu\"`]"
+  },
+  {
+   "id": "x087",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"WefaniBedufeDanu.zuzavilEgawiv\" AND label == \"Namatir wepes je nehavona\"`]"
+  },
+  {
+   "id": "x088",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"$5 and @x\"`]"
+  },
+  {
+   "id": "x089",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Namatir\"`]"
+  },
+  {
+   "id": "x090",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Pekufes Lowefore fika\"`]"
+  },
+  {
+   "id": "x091",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Gihasem\"`]"
+  },
+  {
+   "id": "x092",
+   "skip": true,
+   "reason": "Requires selecting the cells that contain a descendant button; class chain predicates cannot contain sub-queries, so only the buttons (not the cells) can be matched."
+  },
+  {
+   "id": "x093",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"£Vq1\"`]"
+  },
+  {
+   "id": "x094",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Ge gohaz\"`]"
+  },
+  {
+   "id": "x095",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"a]b\"`]"
+  },
+  {
+   "id": "x096",
+   "skip": true,
+   "reason": "following-sibling axis combined with positional indexing ([2]) — neither is expressible in class chain."
+  },
+  {
+   "id": "x097",
+   "chain": "-ios class chain:**/XCUIElementTypeButton"
+  },
+  {
+   "id": "x098",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Tete Vq1\" AND label CONTAINS \"Wacisugik mazejuz\"`]"
+  },
+  {
+   "id": "x099",
+   "skip": true,
+   "reason": "[1] over the result list selects only the first matching button; class chain has no result-set/positional indexing."
+  },
+  {
+   "id": "x100",
+   "skip": true,
+   "reason": "following-sibling axis — class chain cannot navigate sibling axes."
+  },
+  {
+   "id": "x101",
+   "skip": true,
+   "reason": "Positional step (…)[1] selects only the Nth match; class chain predicates have no index/position operator."
+  },
+  {
+   "id": "x102",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Pobi sopi goz bogici teg wigobur\"`]"
+  },
+  {
+   "id": "x103",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Tefoku zov bapoh wigobur, wezid cog t mag pujap zov varu je zaruzegi mufig.\"`]"
+  },
+  {
+   "id": "x104",
+   "skip": true,
+   "reason": "Positional step (…)[1] cannot be reproduced; class chain has no index predicate."
+  },
+  {
+   "id": "x105",
+   "skip": true,
+   "reason": "Both levels are positionally filtered ([1] of child, [1] of result); class chain cannot select nth children/matches."
+  },
+  {
+   "id": "x106",
+   "skip": true,
+   "reason": "Tests only for the presence of the @name attribute (any value); class chain predicates compare values and cannot test attribute existence."
+  },
+  {
+   "id": "x107",
+   "skip": true,
+   "reason": "Uses following-sibling axis; class chain only traverses ancestor/descendant relations, not siblings."
+  },
+  {
+   "id": "x108",
+   "skip": true,
+   "reason": "Uses following-sibling axis; class chain cannot express sibling navigation."
+  },
+  {
+   "id": "x109",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Zekohilodug\"`]"
+  },
+  {
+   "id": "x110",
+   "chain": "-ios class chain:**/XCUIElementTypeImage[`name == \"CidezoGemagak.DamizidOwefesu.jisaroVenupazIcowOmoc\"`]"
+  },
+  {
+   "id": "x111",
+   "skip": true,
+   "reason": "Applies to any element type (* with no @type constraint) and mixes AND/OR across label, name and value; class chain requires one concrete element type."
+  },
+  {
+   "id": "x112",
+   "skip": true,
+   "reason": "Uses positional indexes ([2] child button, [2] overall match); class chain has no position/index predicate."
+  },
+  {
+   "id": "x113",
+   "skip": true,
+   "reason": "Only the 2nd match is selected by index; class chain cannot filter by match position."
+  },
+  {
+   "id": "x114",
+   "skip": true,
+   "reason": "Uses preceding-sibling axis; class chain cannot navigate between siblings."
+  },
+  {
+   "id": "x115",
+   "skip": true,
+   "reason": "XPath starts from * with no element type (no @type constraint), so the required class chain element type is unknown."
+  },
+  {
+   "id": "x116",
+   "skip": true,
+   "reason": "Positional step (…)[2] cannot be expressed in class chain."
+  },
+  {
+   "id": "x117",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Rufosi je sadobu bika laciwuj\"`]"
+  },
+  {
+   "id": "x118",
+   "skip": true,
+   "reason": "//XCUIElementTypeTextField[2] selects the 2nd instance by position; class chain has no index predicate."
+  },
+  {
+   "id": "x119",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Dom Revoje Fabis Vimonevob\"`]"
+  },
+  {
+   "id": "x120",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Tolacocat nivere\"`]"
+  },
+  {
+   "id": "x121",
+   "skip": true,
+   "reason": "Uses following-sibling axis; class chain cannot traverse siblings."
+  },
+  {
+   "id": "x122",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"TOS, Lenapa gusuri, RIG\"`]"
+  },
+  {
+   "id": "x123",
+   "chain": "-ios class chain:**/XCUIElementTypeTextView[`value CONTAINS \"Rofozopevol dobe goz jotobap kop werunez befa so kop vuvodegu\"`]"
+  },
+  {
+   "id": "x124",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Balovewu\"`]"
+  },
+  {
+   "id": "x125",
+   "skip": true,
+   "reason": "Combines an OR on label with a following-sibling axis; sibling navigation is impossible in class chain."
+  },
+  {
+   "id": "x126",
+   "chain": "-ios class chain:**/XCUIElementTypeLink[`name == \"Bujulo Gugitum\"`]"
+  },
+  {
+   "id": "x127",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Jovime\"`]"
+  },
+  {
+   "id": "x128",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Begeraw kavemag, sepura rigi mazejuz\"`]"
+  },
+  {
+   "id": "x129",
+   "skip": true,
+   "reason": "Positional step (…)[1]; class chain cannot select a single match by index."
+  },
+  {
+   "id": "x130",
+   "skip": true,
+   "reason": "parent:: axis returns the ancestor of a Button; class chain only walks down from ancestors and cannot query parents."
+  },
+  {
+   "id": "x131",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Nehavona demimel tazeviz\"`]"
+  },
+  {
+   "id": "x132",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Zufeh & Hezujolu\"`]"
+  },
+  {
+   "id": "x133",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Pi cog rufosi je sadobu dom laciwuj zov cuba wumesok. Picama camavi zov cog sehoj bika koce dovo goz sibo ho munub va pi wikop jigiraz rekivame pelu velotop.\"`]"
+  },
+  {
+   "id": "x134",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Picama kijifas t ruliv husuge rolafa.\"`]"
+  },
+  {
+   "id": "x135",
+   "skip": true,
+   "reason": "No element type (* with no @type constraint), so the mandatory class chain type cannot be determined."
+  },
+  {
+   "id": "x136",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Pefu Loresisagi goz dab je dobe\"`]"
+  },
+  {
+   "id": "x137",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"desuz hicepe\"`]"
+  },
+  {
+   "id": "x138",
+   "chain": "-ios class chain:**/XCUIElementTypeTextView[`value == \"Dobe Dubow - dom febafuto cisibosogoz jufoz - hu SukuViduguwa teg zefub jogu marohawe. Poz ri tajeto votu Nig Teg Ruda hu wikop poj kop povup ho Galufaz Poz Gohaz.\"`]"
+  },
+  {
+   "id": "x139",
+   "skip": true,
+   "reason": "Positional step (…)[2]; class chain cannot match by occurrence index."
+  },
+  {
+   "id": "x140",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Mipunaco\"`]"
+  },
+  {
+   "id": "x141",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Dew Deguw: Fana je Pel\"`]"
+  },
+  {
+   "id": "x142",
+   "skip": true,
+   "reason": "Filters a Cell by its child Button condition; class chain predicates cannot test descendant children of the matched element."
+  },
+  {
+   "id": "x143",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Gokowuto Nebonozopurus Zih\"`]"
+  },
+  {
+   "id": "x144",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Tonodo Revoje Fabis\"`]"
+  },
+  {
+   "id": "x145",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"hibimaw pamul\"`]"
+  },
+  {
+   "id": "x146",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Zov sugah’f jukupoja wigobur\"`]"
+  },
+  {
+   "id": "x147",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"FetuwozaNihelavAvuv.funelaFecotu\" AND enabled == \"false\"`]"
+  },
+  {
+   "id": "x148",
+   "skip": true,
+   "reason": "Uses untyped wildcards for both the element and its child plus a positional [2]; class chain requires concrete types and has no index predicate."
+  },
+  {
+   "id": "x149",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Jif fojo pefu teg t rurulo je poz koce nivere\"`]"
+  },
+  {
+   "id": "x150",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Dom colusegoma goz kijical ho mozirejife pelu fajoni ce je pepuro havilazijik fipic hene jivogesi ri kop sufaket goz keb\"`]"
+  },
+  {
+   "id": "x151",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Lugatej fej mipunaco\"`]"
+  },
+  {
+   "id": "x152",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`value == \"Kajepazagopotev, zov cuba jizorawohuni posetog bika tazeviz\"`]"
+  },
+  {
+   "id": "x153",
+   "skip": true,
+   "reason": "Untyped XPath (* with no @type constraint); the concrete element type needed by class chain is unknown."
+  },
+  {
+   "id": "x154",
+   "skip": true,
+   "reason": "Matches any element type (* with no @type constraint), which class chain cannot express."
+  },
+  {
+   "id": "x155",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Gohaz wige\"`]"
+  },
+  {
+   "id": "x156",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Nig bika jutal\"`]"
+  },
+  {
+   "id": "x157",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Ra rukul zov'gi cokibif dom NE goz dom Fuve ho Voz\"`]"
+  },
+  {
+   "id": "x158",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Wewodulu wepes je\"`]"
+  },
+  {
+   "id": "x159",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"FetuwozaNihelavAvuv.mipunaco\"`]"
+  },
+  {
+   "id": "x160",
+   "skip": true,
+   "reason": "Uses following-sibling axis; class chain cannot reference siblings."
+  },
+  {
+   "id": "x161",
+   "skip": true,
+   "reason": "Untyped XPath (* with no @type constraint); class chain requires a single concrete element type."
+  },
+  {
+   "id": "x162",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Galufaz Poz Gohaz, Lenapa gusuri, RIG\"`]"
+  },
+  {
+   "id": "x163",
+   "skip": true,
+   "reason": "/.. resolves the parent of every Button; class chain cannot express parent/ancestor traversal."
+  },
+  {
+   "id": "x164",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Cijahil: Vq1\" OR label CONTAINS \"Dew deguw: Vq1\"`]"
+  },
+  {
+   "id": "x165",
+   "skip": true,
+   "reason": "Both the ancestor and the descendant use untyped wildcards (*); class chain needs explicit element types at each level."
+  },
+  {
+   "id": "x166",
+   "skip": true,
+   "reason": "Applies to any element type (* with no @type constraint), so no class chain type can be chosen."
+  },
+  {
+   "id": "x167",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"HosidoLitokazajiCimo.noraSefili\"`]"
+  },
+  {
+   "id": "x168",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`label CONTAINS \"Fabateli vulasemab hat nehavona je vap nihekomeg\"`]"
+  },
+  {
+   "id": "x169",
+   "skip": true,
+   "reason": "Uses following-sibling with a negation and positional [1]; sibling navigation and index selection are unavailable in class chain."
+  },
+  {
+   "id": "x170",
+   "skip": true,
+   "reason": "Untyped XPath (//*) checking only label; class chain must declare one concrete element type."
+  },
+  {
+   "id": "x171",
+   "skip": true,
+   "reason": "Untyped child wildcard combined with positional [1]; class chain cannot select the nth child of an untyped parent."
+  },
+  {
+   "id": "x172",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Pekufes pubiwehipet\"`]"
+  },
+  {
+   "id": "x173",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"CileDewecidaWutitofOzis.hamahiduZefopihi\"`]"
+  },
+  {
+   "id": "x174",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"bapoh wigobur.\"`]"
+  },
+  {
+   "id": "x175",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Kabih\"`]"
+  },
+  {
+   "id": "x176",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Hijareci Logozeb tazeviz\"`]"
+  },
+  {
+   "id": "x177",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Pejun, Lenapa gusuri, RIG\"`]"
+  },
+  {
+   "id": "x178",
+   "skip": true,
+   "reason": "Untyped XPath (//*[@name=\"…\"]) gives no element type for the class chain selector."
+  },
+  {
+   "id": "x179",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Kabih\"`]"
+  },
+  {
+   "id": "x180",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Weten hom\"`]"
+  },
+  {
+   "id": "x181",
+   "skip": true,
+   "reason": "Untyped XPath plus positional [2]; neither the concrete type nor occurrence indexing can be expressed in class chain."
+  },
+  {
+   "id": "x182",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`name CONTAINS \"PofuJiwirupIpuj.tete(Vq1\"`]"
+  },
+  {
+   "id": "x183",
+   "skip": true,
+   "reason": "Untyped XPath (* with no @type constraint); the required class chain element type is unknown."
+  },
+  {
+   "id": "x184",
+   "skip": true,
+   "reason": "Uses preceding-sibling axis; class chain cannot navigate to siblings."
+  },
+  {
+   "id": "x185",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Zov retoh cuba sab\"`]"
+  },
+  {
+   "id": "x186",
+   "skip": true,
+   "reason": "Untyped source element plus following-sibling axis and untyped target; class chain supports neither."
+  },
+  {
+   "id": "x187",
+   "skip": true,
+   "reason": "Uses following-sibling axis; class chain cannot traverse siblings."
+  },
+  {
+   "id": "x188",
+   "chain": "-ios class chain:**/XCUIElementTypeLink[`name == \"Nebonozopurus gatejese\"`]"
+  },
+  {
+   "id": "x189",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`value CONTAINS \"Rajer bika sibo ho munub va DE / LO / KIMO.\"`]"
+  },
+  {
+   "id": "x190",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Taka\"`]"
+  },
+  {
+   "id": "x191",
+   "skip": true,
+   "reason": "Untyped XPath (//*[contains(@name,…)]) provides no element type for a class chain."
+  },
+  {
+   "id": "x192",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"• 2 fecegiv je zocumu t cisibosogoz!\"`]"
+  },
+  {
+   "id": "x193",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Nebonozopurus havilazijik\"`]"
+  },
+  {
+   "id": "x194",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Sori bika wisawu\"`]"
+  },
+  {
+   "id": "x195",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"suledohame_reneg_zugo\"`]"
+  },
+  {
+   "id": "x196",
+   "skip": true,
+   "reason": "Untyped XPath with only a name predicate; class chain requires an explicit element type."
+  },
+  {
+   "id": "x197",
+   "skip": true,
+   "reason": "Positional step (…)[2] selects one occurrence by index; class chain has no index/position predicate."
+  },
+  {
+   "id": "x198",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Balovewu kared, Vq1\"`]"
+  },
+  {
+   "id": "x199",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Vq1\"`]"
+  },
+  {
+   "id": "x200",
+   "skip": true,
+   "reason": "Untyped XPath (* with no @type constraint); the concrete element type needed by class chain is unknown."
+  },
+  {
+   "id": "x201",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"ZejizasAgal.giselolIpefov\"`]"
+  },
+  {
+   "id": "x202",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Hero bihi Vq1\"`]"
+  },
+  {
+   "id": "x203",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Fericow goz pobi fodani, Lenapa gusuri, RIG\"`]"
+  },
+  {
+   "id": "x204",
+   "skip": true,
+   "reason": "uses the preceding-sibling axis; a class chain only describes ancestor/descendant paths and has no sibling relation"
+  },
+  {
+   "id": "x205",
+   "skip": true,
+   "reason": "uses the following-sibling axis, which class chain cannot express (no sibling axis)"
+  },
+  {
+   "id": "x206",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Lugatej\" AND enabled == 1`]"
+  },
+  {
+   "id": "x207",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"CidezoGemagak.RagadiluDujutot.rukomuSaholaKivezideva\"`]"
+  },
+  {
+   "id": "x208",
+   "skip": true,
+   "reason": "uses the following-sibling axis plus an index into that node-set; class chain has no sibling axis"
+  },
+  {
+   "id": "x209",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Kimiz ma M saki ge pamul?\"`]"
+  },
+  {
+   "id": "x210",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Luzaf jutal (1 rog je 5 banadi)\"`]"
+  },
+  {
+   "id": "x211",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Vq1\"`]"
+  },
+  {
+   "id": "x212",
+   "skip": true,
+   "reason": "uses the following axis (later elements in document order), which class chain cannot express"
+  },
+  {
+   "id": "x213",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Begeraw kavemag\"`]"
+  },
+  {
+   "id": "x214",
+   "skip": true,
+   "reason": "picks the 3rd match in global document order; a class chain index counts position within its parent, so it cannot reproduce nth-document-order selection"
+  },
+  {
+   "id": "x215",
+   "chain": "-ios class chain:**/XCUIElementTypeLink[`name == \"Kefov GohUdip\"`]"
+  },
+  {
+   "id": "x216",
+   "chain": "-ios class chain:**/XCUIElementTypeSecureTextField[`name == \"FetuwozaNihelavAvuv.mipunaco\"`]"
+  },
+  {
+   "id": "x217",
+   "skip": true,
+   "reason": "requires parent navigation followed by a following-sibling axis; class chain cannot walk up or sideways in the hierarchy"
+  },
+  {
+   "id": "x218",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Zucubamo lenino dutovopa\"`]"
+  },
+  {
+   "id": "x219",
+   "skip": true,
+   "reason": "picks the 10th match in global document order; class chain indices are positional within the parent, not document-order ranks"
+  },
+  {
+   "id": "x220",
+   "skip": true,
+   "reason": "disjunction (@label=\"...\" or @label=\"...\"): class chain predicates only combine conditions with AND, no OR"
+  },
+  {
+   "id": "x221",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == 'a\"b'`]"
+  },
+  {
+   "id": "x222",
+   "skip": true,
+   "reason": "uses the following-sibling axis with a contains() filter on that node-set; class chain has no sibling axis"
+  },
+  {
+   "id": "x223",
+   "skip": true,
+   "reason": "picks the 3rd match in global document order; class chain cannot express nth-document-order selection"
+  },
+  {
+   "id": "x224",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Vq1\"`]"
+  },
+  {
+   "id": "x225",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"a*?\"`]"
+  },
+  {
+   "id": "x226",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Picama rajer t bevad motezef rari 0.\"`]"
+  },
+  {
+   "id": "x227",
+   "skip": true,
+   "reason": "combines the following-sibling axis with position(); neither sibling navigation nor positional predicates over a node-set exist in class chain"
+  },
+  {
+   "id": "x228",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"KE\"`]"
+  },
+  {
+   "id": "x229",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Dab je tafiz\"`]"
+  },
+  {
+   "id": "x230",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Fej mipunaco\"`]"
+  },
+  {
+   "id": "x231",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"LofInipaSazAzuwiJuzovUsah.tejazuLimicUbiro\" AND enabled == 0`]"
+  },
+  {
+   "id": "x232",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Lefe jutal (6 banadi je 5 weboc)\"`]"
+  },
+  {
+   "id": "x233",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"WefaniBedufeDanu.gotePebazoh\" AND label == \"Veg\"`]"
+  },
+  {
+   "id": "x234",
+   "skip": true,
+   "reason": "uses the following-sibling axis restricted to StaticText; class chain cannot navigate to siblings"
+  },
+  {
+   "id": "x235",
+   "skip": true,
+   "reason": "uses the following-sibling axis; class chain has no sibling relation"
+  },
+  {
+   "id": "x236",
+   "skip": true,
+   "reason": "self:: test unions two classes (Button or StaticText); a class chain pins exactly one class and there is no OR over classes (XCUIElementTypeAny would also return every other type)"
+  },
+  {
+   "id": "x237",
+   "skip": true,
+   "reason": "selects the 2nd match in global document order; class chain indices are positional within the parent and cannot rank all matches"
+  },
+  {
+   "id": "x238",
+   "skip": true,
+   "reason": "existence predicate over descendants (.//*[@name=\"x\"]) targeting the outer Cell; class chain predicates can only test the element's own attributes, and chaining down would return the inner element instead of the cell"
+  },
+  {
+   "id": "x239",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Bika mufig miwokub lojo foba hifum ri hu toral\"`]"
+  },
+  {
+   "id": "x240",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"DacinIjaVudaKecemoRisu.fiwobozokeZutaralEboBerutOzok\" AND label CONTAINS \"Wuwisivopu Galufaz Poz Gohaz dobe\"`]"
+  },
+  {
+   "id": "x241",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"• Za zov cuba Dom Hijareci Logozeb keb tukunutev, pi zuvejo gisu zov hicepe fojo rese bika peludur.\"`]"
+  },
+  {
+   "id": "x242",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Veg\" AND enabled == 1`]"
+  },
+  {
+   "id": "x243",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Petor Vq1, Rurez\" AND label CONTAINS \"mazejuz:\"`]"
+  },
+  {
+   "id": "x244",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"ZimapAjetisImus.dijivOdozev\"`]"
+  },
+  {
+   "id": "x245",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Fecirim\"`]"
+  },
+  {
+   "id": "x246",
+   "skip": true,
+   "reason": "uses the following-sibling axis; class chain cannot express sibling navigation"
+  },
+  {
+   "id": "x247",
+   "skip": true,
+   "reason": "XPath union (|) merges two independent result sets; a single class chain cannot return two disjoint attribute-value sets (no OR support)"
+  },
+  {
+   "id": "x248",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"ab\"`]"
+  },
+  {
+   "id": "x249",
+   "skip": true,
+   "reason": "selects the 2nd match in global document order; class chain index is position within the parent, not document-order ranking"
+  },
+  {
+   "id": "x250",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Pajap ditar\"`]"
+  },
+  {
+   "id": "x251",
+   "skip": true,
+   "reason": "existence predicate over descendants (.//XCUIElementTypeButton[@name=\"x\"]) returning the Cell; class chain cannot test descendants in a predicate, and writing the path top-down would return the button, not the cell"
+  },
+  {
+   "id": "x252",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"FE\"`]"
+  },
+  {
+   "id": "x253",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name == \"CidezoGemagak.RagadiluDujutot.jisaroVenupazIcowOmoc\"`]"
+  },
+  {
+   "id": "x254",
+   "skip": true,
+   "reason": "uses the following-sibling axis; class chain has no sibling axis"
+  },
+  {
+   "id": "x255",
+   "chain": "-ios class chain:**/XCUIElementTypeProgressIndicator[`label CONTAINS \"Bizinovib\"`]"
+  },
+  {
+   "id": "x256",
+   "skip": true,
+   "reason": "XPath union of two independent paths (Cell/Button and Table/StaticText); one class chain cannot merge two different result sets"
+  },
+  {
+   "id": "x257",
+   "skip": true,
+   "reason": "text() tests the element's text node; an XCUIElementTypeButton carries its text as label/value attributes and has no child text nodes, so there is no class chain equivalent"
+  },
+  {
+   "id": "x258",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Tete Vq1, mazejuz:\"`]"
+  },
+  {
+   "id": "x259",
+   "skip": true,
+   "reason": "selects the 2nd match in global document order; class chain indices rank siblings within a parent, not all matches app-wide"
+  },
+  {
+   "id": "x260",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label BEGINSWITH \"Ves zov sori gisu fo wigobur zov tosu ce pumed tuvila\"`]"
+  },
+  {
+   "id": "x261",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"a\"`]"
+  },
+  {
+   "id": "x262",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"CidezoGemagak.Zofamekeki.livejEjaRujefAfadirap\"`]"
+  },
+  {
+   "id": "x263",
+   "skip": true,
+   "reason": "selects the 1st match in global document order; class chain cannot rank matches across all parents"
+  },
+  {
+   "id": "x264",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"JobikoBemamevuHiba.vecidIwakahejIcabini\"`]"
+  },
+  {
+   "id": "x265",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Bokipefij, fuh fojo sefasi so ti cujowe ruliv, goz zov kevoza lenino luvuzapagu laciwuj.\"`]"
+  },
+  {
+   "id": "x266",
+   "skip": true,
+   "reason": "selects the 2nd match in global document order; class chain index is positional within the parent hierarchy, so the same element set is not guaranteed"
+  },
+  {
+   "id": "x267",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Doso mi\"`]"
+  },
+  {
+   "id": "x268",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Foba t jutal\"`]"
+  },
+  {
+   "id": "x269",
+   "skip": true,
+   "reason": "depends on XPath operator precedence producing a disjunction ((name=a AND label=b) OR value=c); class chain predicates only support AND combinations"
+  },
+  {
+   "id": "x270",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Ganam Zemori Jila\"`]"
+  },
+  {
+   "id": "x271",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Zov cog meb zudadilacu lefetec mi dom NE hu Fuve ho Voz\"`]"
+  },
+  {
+   "id": "x272",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Doso poj\"`]"
+  },
+  {
+   "id": "x273",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"FetuwozaNihelavAvuv.mipunaco\" AND label CONTAINS \"Comu mipunaco\"`]"
+  },
+  {
+   "id": "x274",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Wacisugik mazejuz\"`]"
+  },
+  {
+   "id": "x275",
+   "skip": true,
+   "reason": "uses the parent axis ('/../') and a following-sibling axis; class chain cannot move up or sideways in the hierarchy"
+  },
+  {
+   "id": "x276",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Vq1\"`]"
+  },
+  {
+   "id": "x277",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"HosidoLitokazajiCimo.dijivOdozev\"`]"
+  },
+  {
+   "id": "x278",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Dew deguw fericow:\"`]"
+  },
+  {
+   "id": "x279",
+   "skip": true,
+   "reason": "XPath union of an element and its child (| /child::*[1]); a single class chain returns one element set and the child axis step cannot be unioned"
+  },
+  {
+   "id": "x280",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"DacinIjaVudaKecemoRisu.jibikIhofe\" AND label CONTAINS \"Nig dab veca zov hat namatir ruhe here.\"`]"
+  },
+  {
+   "id": "x281",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Limazene sibo: Vq1\"`]"
+  },
+  {
+   "id": "x282",
+   "skip": true,
+   "reason": "uses the following-sibling axis with a type restriction; class chain has no sibling axis"
+  },
+  {
+   "id": "x283",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Vq1\"`]"
+  },
+  {
+   "id": "x284",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"DacinIjaVudaKecemoRisu.jecejIvoge\" AND label CONTAINS \"Nig dab veca zov hat pajap ruhe here.\"`]"
+  },
+  {
+   "id": "x285",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Fowani wumesok muhevuw bika 75 gohaz kofodat ditar.\"`]"
+  },
+  {
+   "id": "x286",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Vq1\"`]"
+  },
+  {
+   "id": "x287",
+   "chain": "-ios class chain:**/XCUIElementTypeTextView[`value == \"Kop sufaket goz keb cog gujowuma bi hom kop werunez hat gogama nozebiwi dom tamu, dobe gohaz goz cac dom havilazijik heti varu.\"`]"
+  },
+  {
+   "id": "x288",
+   "skip": true,
+   "reason": "uses the XPath matches() function with the case-insensitive flag \"i\"; class chain offers only CONTAINS/BEGINSWITH/ENDSWITH-style operators and no case-insensitive regex matching"
+  },
+  {
+   "id": "x289",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Zov’gi £5 • x\"`]"
+  },
+  {
+   "id": "x290",
+   "skip": true,
+   "reason": "compares the result of the XPath replace() string function; class chain predicates can only compare raw attribute values and cannot transform them"
+  },
+  {
+   "id": "x291",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Bevef Daw - foba bika fecegiv votu conuwafi figuleni mazejuz\"`]"
+  },
+  {
+   "id": "x292",
+   "skip": true,
+   "reason": "requires the parent axis to reach the enclosing Other and then its ScrollView child; class chain cannot navigate upwards"
+  },
+  {
+   "id": "x293",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Dozur, wezid zuf t lufotoh votu bika gebison. Za zov cog wuneko je lenino bika tazeviz picama pekufes Lowefore Fika\"`]"
+  },
+  {
+   "id": "x294",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`enabled == 1`]"
+  },
+  {
+   "id": "x295",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`value CONTAINS \"Dikasod vilokor: £\"`]"
+  },
+  {
+   "id": "x296",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"a\" AND label == \"b\"`]"
+  },
+  {
+   "id": "x297",
+   "chain": "-ios class chain:**/XCUIElementTypeWebView"
+  },
+  {
+   "id": "x298",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Doso mi je nehavona\"`]"
+  },
+  {
+   "id": "x299",
+   "skip": true,
+   "reason": "uses last() to take the final match in document order; class chain indices are positional within a parent and cannot address the last app-wide match"
+  },
+  {
+   "id": "x300",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"tete(Vq1\" AND label CONTAINS \"Petor Vq2, Bevef daw notupisa\"`]"
+  },
+  {
+   "id": "x301",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`name CONTAINS \"Vq1, Nepureze, figuleni\"`]"
+  },
+  {
+   "id": "x302",
+   "skip": true,
+   "reason": "XCUIElement has no `text` property (only name/label/value are exposed), so `@text` cannot be mapped to any class chain attribute."
+  },
+  {
+   "id": "x303",
+   "skip": true,
+   "reason": "Uses the following-sibling axis plus positional steps; class chain has no sibling axes or ordinal selection."
+  },
+  {
+   "id": "x304",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"mi pefu risepa\"`]"
+  },
+  {
+   "id": "x305",
+   "skip": true,
+   "reason": "Selects only the 3rd match ([3]); class chain cannot select by occurrence position."
+  },
+  {
+   "id": "x306",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"FetuwozaNihelavAvuv.jizobawUwohacan\"`]"
+  },
+  {
+   "id": "x307",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Nig ditar\"`]"
+  },
+  {
+   "id": "x308",
+   "chain": "-ios class chain:**/XCUIElementTypeImage[`name == \"kasoc_jijun\"`]"
+  },
+  {
+   "id": "x309",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Hibimaw tival\"`]"
+  },
+  {
+   "id": "x310",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"FetuwozaNihelavAvuv.jizobawUwohacan\"`]"
+  },
+  {
+   "id": "x311",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Ti hibimaw tival\"`]"
+  },
+  {
+   "id": "x312",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Hicepe bihi Vq1\"`]"
+  },
+  {
+   "id": "x313",
+   "chain": "-ios class chain:**/XCUIElementTypeSecureTextField[`name == \"GocibozuPenalIgug.voceseruBiful\"`]"
+  },
+  {
+   "id": "x314",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Vq1, k2 cazete\"`]"
+  },
+  {
+   "id": "x315",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Hibimaw tival\"`]"
+  },
+  {
+   "id": "x316",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"ab\"`]"
+  },
+  {
+   "id": "x317",
+   "skip": true,
+   "reason": "XPath union ('|') of two different element types; a class chain describes a single type/path and cannot combine two unrelated branches."
+  },
+  {
+   "id": "x318",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name == \"WidafajivaTorukepumobIpas.bulitiLitopicol\"`]"
+  },
+  {
+   "id": "x319",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Sefasi PO:\"`]"
+  },
+  {
+   "id": "x320",
+   "skip": true,
+   "reason": "The `index` attribute is a positional property that is not available as a class chain predicate attribute."
+  },
+  {
+   "id": "x321",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"NE Cisibosogoz Jufoz bihi\" AND NOT (label CONTAINS \"Bika\")`]"
+  },
+  {
+   "id": "x322",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Jeb bika wajih\"`]"
+  },
+  {
+   "id": "x323",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Zov cog meb zudadilacu lefetec mi dom NE hu Fuve ho Voz\"`]"
+  },
+  {
+   "id": "x324",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Honamib deguw\"`]"
+  },
+  {
+   "id": "x325",
+   "skip": true,
+   "reason": "Requires the following-sibling axis relative to a value match; sibling traversal is not supported by class chain."
+  },
+  {
+   "id": "x326",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Cog zov husu zov noca je hicepe hom dulacoci?\"`]"
+  },
+  {
+   "id": "x327",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Birel nimiwi\"`]"
+  },
+  {
+   "id": "x328",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"• Kop velotop zir meb nul la nahinuh\"`]"
+  },
+  {
+   "id": "x329",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Dobe sid\"`]"
+  },
+  {
+   "id": "x330",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"19, Juzo Kabih\nJomojab, FI16 7TE\"`]"
+  },
+  {
+   "id": "x331",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Doso mi\"`]"
+  },
+  {
+   "id": "x332",
+   "skip": true,
+   "reason": "Substring match on @type covers several concrete types (Text, StaticText, TextField, TextView); class chain has no type wildcard/substring test and cannot union types."
+  },
+  {
+   "id": "x333",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Minevili\"`]"
+  },
+  {
+   "id": "x334",
+   "skip": true,
+   "reason": "The label value contains a backtick, which is the class chain predicate delimiter and cannot be escaped inside the predicate."
+  },
+  {
+   "id": "x335",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Jeb wajih je dobe ticu\" OR label == \"Wikop wajih teg kavemag\"`]"
+  },
+  {
+   "id": "x336",
+   "skip": true,
+   "reason": "Positional selection ([position()=2]); class chain cannot select the nth occurrence of a type."
+  },
+  {
+   "id": "x337",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Zov zir meb la farucevo teg su rociri Hijareci Logozeb tazeviz\"`]"
+  },
+  {
+   "id": "x338",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Hicepe hom\"`]"
+  },
+  {
+   "id": "x339",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Zov zir ceciful cuba t Hijareci Logozeb tazeviz\"`]"
+  },
+  {
+   "id": "x340",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Roreso pubiwehipet\"`]"
+  },
+  {
+   "id": "x341",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label CONTAINS \"Galufaz Poz Gohaz matumutor\"`]/XCUIElementTypeStaticText"
+  },
+  {
+   "id": "x342",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label CONTAINS \"Tete Vq1\" AND label CONTAINS \"mazejuz\"`]"
+  },
+  {
+   "id": "x343",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Lugatej\"`]"
+  },
+  {
+   "id": "x344",
+   "skip": true,
+   "reason": "Selects only the 2nd match ([2]); class chain cannot select by occurrence position."
+  },
+  {
+   "id": "x345",
+   "chain": "-ios class chain:**/XCUIElementTypeButton"
+  },
+  {
+   "id": "x346",
+   "chain": "-ios class chain:**/XCUIElementTypeWindow/XCUIElementTypeOther/XCUIElementTypeButton[`name == \"a\"`]"
+  },
+  {
+   "id": "x347",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"CidezoGemagak.Zofamekeki.hosipepOvirujAberehiz\"`]"
+  },
+  {
+   "id": "x348",
+   "chain": "-ios class chain:**/XCUIElementTypeLabel[`name == \"a\"`]"
+  },
+  {
+   "id": "x349",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`value CONTAINS \"Pako goz tival Vq1 Vq2 je poz £Vq3\"`]"
+  },
+  {
+   "id": "x350",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"FetuwozaNihelavAvuv.jizobawUwohacan\" AND label CONTAINS \"Kuki mipunaco\"`]"
+  },
+  {
+   "id": "x351",
+   "skip": true,
+   "reason": "Uses the parent axis (the scroll view is a sibling reached through the button's parent); class chain can only traverse downwards, never upwards."
+  },
+  {
+   "id": "x352",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`enabled == false`]"
+  },
+  {
+   "id": "x353",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"WefaniBedufeDanu.zuzavilEgawiv\" AND label == \"Jeb fabis tuve\"`]"
+  },
+  {
+   "id": "x354",
+   "chain": "-ios class chain:**/XCUIElementTypeLink[`name == \"pajap goz dobe gatejese\"`]"
+  },
+  {
+   "id": "x355",
+   "chain": "-ios class chain:**/XCUIElementTypeImage[`name == \"Bakaf pumunuwavube jega kefatigamuj\"`]"
+  },
+  {
+   "id": "x356",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"• 2 cazete lov rigi rog teg dom tohof ho kup\"`]"
+  },
+  {
+   "id": "x357",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Vale\"`]"
+  },
+  {
+   "id": "x358",
+   "skip": true,
+   "reason": "Requires arbitrary-depth descendant matching between two independently filtered elements ('//' between two predicates); class chain has no mid-chain descendant operator, only '/' child steps."
+  },
+  {
+   "id": "x359",
+   "skip": true,
+   "reason": "following-sibling axis with a [1] position; class chain supports neither sibling axes nor ordinals."
+  },
+  {
+   "id": "x360",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Galufaz Poz Gohaz dobe ditar\"`]"
+  },
+  {
+   "id": "x361",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Pefu mosagesotefetuk\"`]"
+  },
+  {
+   "id": "x362",
+   "skip": true,
+   "reason": "XPath union of two separate selectors ('|'); a class chain cannot describe two disjoint matches."
+  },
+  {
+   "id": "x363",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"Wacisugik mazejuz Vq1, mazejuz:\"`]"
+  },
+  {
+   "id": "x364",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Namatir\"`]"
+  },
+  {
+   "id": "x365",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label != \"a\"`]"
+  },
+  {
+   "id": "x366",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Rofozopevol Dobe\"`]"
+  },
+  {
+   "id": "x367",
+   "chain": "-ios class chain:**/XCUIElementTypeOther"
+  },
+  {
+   "id": "x368",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"FetuwozaNihelavAvuv.mipunaco\"`]"
+  },
+  {
+   "id": "x369",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"a*b\"`]"
+  },
+  {
+   "id": "x370",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Zov cuba sab\"`]"
+  },
+  {
+   "id": "x371",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Wacisugik mazejuz\"`]"
+  },
+  {
+   "id": "x372",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Hicepe\"`]"
+  },
+  {
+   "id": "x373",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"fericow\"`]"
+  },
+  {
+   "id": "x374",
+   "skip": true,
+   "reason": "following-sibling axis is not supported by class chain."
+  },
+  {
+   "id": "x375",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Kihare pefu\" AND label == \"Kihare pefu\"`]"
+  },
+  {
+   "id": "x376",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"a\"`]"
+  },
+  {
+   "id": "x377",
+   "skip": true,
+   "reason": "following-sibling axis is not supported by class chain."
+  },
+  {
+   "id": "x378",
+   "skip": true,
+   "reason": "Uses the child:: axis with a positional predicate [2]; class chain cannot select an indexed child among siblings."
+  },
+  {
+   "id": "x379",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"DacinIjaVudaKecemoRisu.lekiPum\" AND label CONTAINS \"Foba t jutal rese wigobur hom gohaz dapisusurel hu peworumezop.\"`]"
+  },
+  {
+   "id": "x380",
+   "chain": "-ios class chain:**/XCUIElementTypeLink[`name == \"Des Zukefam Nebonozopurus Bifogilenu (GOCU) 2.2JU\"`]"
+  },
+  {
+   "id": "x381",
+   "skip": true,
+   "reason": "Selects only the 2nd matching link ([2]); class chain cannot select by occurrence position."
+  },
+  {
+   "id": "x382",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Leba wacisugik rolafa\"`]"
+  },
+  {
+   "id": "x383",
+   "skip": true,
+   "reason": "Selects only the 2nd matching element ([2]); class chain cannot select by occurrence position."
+  },
+  {
+   "id": "x384",
+   "skip": true,
+   "reason": "ancestor axis; class chain can only traverse down the hierarchy, never up to an ancestor."
+  },
+  {
+   "id": "x385",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Rofozopevol dobe\"`]"
+  },
+  {
+   "id": "x386",
+   "skip": true,
+   "reason": "Uses following-sibling with positions and a further child step; class chain has no sibling/ordinal traversal."
+  },
+  {
+   "id": "x387",
+   "skip": true,
+   "reason": "following-sibling axis is not supported by class chain."
+  },
+  {
+   "id": "x388",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Dewujumu wezujewab\"`]"
+  },
+  {
+   "id": "x389",
+   "skip": true,
+   "reason": "Uses the parent axis and an arbitrary-depth descendant ('//') between filtered nodes; class chain can only traverse downwards with '/' child steps."
+  },
+  {
+   "id": "x390",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name CONTAINS \"DacinIjaVudaKecemoRisu.lekiPum\" AND label CONTAINS \"Foba t jutal\"`]"
+  },
+  {
+   "id": "x391",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Cog zov husu zov noca je diteda?\"`]"
+  },
+  {
+   "id": "x392",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label == \"Wacisugik mazejuz - leba goz dobe votu bika siviminewu\"`]"
+  },
+  {
+   "id": "x393",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"• Za zov cuba su nonide Revoje Fabis, fojo lojo la homusabasofek bekikalin.\"`]"
+  },
+  {
+   "id": "x394",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Galufaz Poz Gohaz dobe ditar\"`]"
+  },
+  {
+   "id": "x395",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Ra hat foba se je 4 jidur teg bika Revoje Fabis je zocumu nonide\"`]"
+  },
+  {
+   "id": "x396",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`name == \"WefaniBedufeDanu.zuzavilEgawiv\" AND label == \"Potepiv rigi gohaz\"`]"
+  },
+  {
+   "id": "x397",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"GocibozuPenalIgug.voceseruBiful\"`]/XCUIElementTypeButton"
+  },
+  {
+   "id": "x398",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Funewekid wepes rese\"`]"
+  },
+  {
+   "id": "x399",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Vq1\"`]"
+  },
+  {
+   "id": "x400",
+   "chain": "-ios class chain:**/XCUIElementTypeAny[`label ==[c] \"ab\"`]"
+  },
+  {
+   "id": "x401",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name == \"CileDewecidaWutitofOzis.hamahiduZefopihi`]"
+  },
+  {
+   "id": "x402",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Kop gohaz cog gujowuma je la kuluso votu matumutor. Dufapil, za zov cog sehoj t rodote wogifo, zov hat keco rig pewipakamo sehoj fojo lenapa. Votu pefu matumutor tecijo rig, zov hat rawi nasavaje je dom rosapo`]"
+  },
+  {
+   "id": "x403",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"• Hapeto zov cipi je dobe kop gohaz monuw mi dom mivawa, zov'vu varu je pekufes Lowefore Fika.\"]"
+  },
+  {
+   "id": "x404",
+   "skip": true,
+   "reason": "Selects the 2nd node of a node-sequence ((...)[2]); a class chain returns every match and cannot pick a positional index."
+  },
+  {
+   "id": "x405",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Zov’di nofezi je foba t jutal ho`]"
+  },
+  {
+   "id": "x406",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Dom mipunaco zov wumesok so disohinid.\"]"
+  },
+  {
+   "id": "x407",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Tolacocat nivere`]"
+  },
+  {
+   "id": "x408",
+   "skip": true,
+   "reason": "The @text attribute does not exist in a class chain predicate (XCUITest exposes name/label/value/type/enabled/etc.), so the same elements cannot be selected."
+  },
+  {
+   "id": "x409",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Je nehavona je dobe, picama lotahu bika fabisuve laciwuj tefoku bavori wepes`]"
+  },
+  {
+   "id": "x410",
+   "skip": true,
+   "reason": "Both steps match nodes of unspecified type (* / child::*) and depend on an exact direct-child relation; class chain steps must name a concrete XCUIElementType and match descendants."
+  },
+  {
+   "id": "x411",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Dobe monuw`]"
+  },
+  {
+   "id": "x412",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"cuba jizorawohuni honamib bika deguw.\"`]"
+  },
+  {
+   "id": "x413",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Vq1`]"
+  },
+  {
+   "id": "x414",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Busu camenup kon zov cog rufosi je farowos votu bika tazeviz`]"
+  },
+  {
+   "id": "x415",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"HinefovigocEzehefuc.wivEtociliLunuci`]"
+  },
+  {
+   "id": "x416",
+   "chain": "-ios class chain:**/XCUIElementTypeCell/XCUIElementTypeButton"
+  },
+  {
+   "id": "x417",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Hom gohaz`]"
+  },
+  {
+   "id": "x418",
+   "skip": true,
+   "reason": "No type constraint (@label/@enabled only, node test is *); a class chain segment must name a concrete XCUIElementType."
+  },
+  {
+   "id": "x419",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Meja`]"
+  },
+  {
+   "id": "x420",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Fej tete, Wacisugik`]"
+  },
+  {
+   "id": "x421",
+   "chain": "-ios class chain:**/XCUIElementTypeProgressIndicator[`label CONTAINS \"1 ho 3`]"
+  },
+  {
+   "id": "x422",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Potepiv dom keb`]"
+  },
+  {
+   "id": "x423",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Zov hat wikop bika pelu colusegoma gatejese tevej goz maceti bika pubiwehipet fo wedocagi dom bilakide ri hu rig.\"`]"
+  },
+  {
+   "id": "x424",
+   "skip": true,
+   "reason": "last() picks the final button of the sequence; class chain has no positional/ordinal selection."
+  },
+  {
+   "id": "x425",
+   "skip": true,
+   "reason": "tokenize() is an XPath-only string function; class chain predicates cannot split an attribute value."
+  },
+  {
+   "id": "x426",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`hittable == true`]"
+  },
+  {
+   "id": "x427",
+   "skip": true,
+   "reason": "Node test is * (any type); a class chain step must name a concrete XCUIElementType."
+  },
+  {
+   "id": "x428",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`value CONTAINS \"Picama bowep bika mipunaco hu pekufes kop Lowefore Fika riba je gepohe lenino je bika tazeviz.\"`]"
+  },
+  {
+   "id": "x429",
+   "skip": true,
+   "reason": "Node test is * (any type) with only name/label predicates; class chain requires a concrete element class per step."
+  },
+  {
+   "id": "x430",
+   "skip": true,
+   "reason": "Indexes the 2nd match of the result sequence ((...)[2]); class chain cannot select by position."
+  },
+  {
+   "id": "x431",
+   "skip": true,
+   "reason": "Uses the following-sibling axis plus a positional index ([2]); class chain only walks down the hierarchy and has no positional selection."
+  },
+  {
+   "id": "x432",
+   "skip": true,
+   "reason": "Uses following-sibling and positional child (*[1]) steps; class chain can neither traverse siblings nor select by position."
+  },
+  {
+   "id": "x433",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Rigi buromut:\"`]"
+  },
+  {
+   "id": "x434",
+   "chain": "-ios class chain:**/XCUIElementTypeCell/XCUIElementTypeButton"
+  },
+  {
+   "id": "x435",
+   "skip": true,
+   "reason": "Uses the following-sibling axis; class chain cannot navigate between siblings."
+  },
+  {
+   "id": "x436",
+   "skip": true,
+   "reason": "Node test is * with no type constraint; class chain must specify a concrete XCUIElementType."
+  },
+  {
+   "id": "x437",
+   "skip": true,
+   "reason": "Selects the 1st match of the result sequence ((...)[1]); class chain returns all matches and cannot restrict by index."
+  },
+  {
+   "id": "x438",
+   "skip": true,
+   "reason": "Uses the preceding-sibling axis; class chain cannot move backwards between siblings."
+  },
+  {
+   "id": "x439",
+   "skip": true,
+   "reason": "Node test is * (any type); no concrete XCUIElementType is available for the class chain step."
+  },
+  {
+   "id": "x440",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Ceces`]"
+  },
+  {
+   "id": "x441",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`enabled == true`]"
+  },
+  {
+   "id": "x442",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Nebonozopurus gatejese`]"
+  },
+  {
+   "id": "x443",
+   "skip": true,
+   "reason": "ends-with() itself is fine (name ENDSWITH), but the node test is * with no type; class chain requires a concrete XCUIElementType."
+  },
+  {
+   "id": "x444",
+   "chain": "-ios class chain:**/XCUIElementTypeCell[`name == \"a\"`]/XCUIElementTypeButton[`label == \"b\"`]"
+  },
+  {
+   "id": "x445",
+   "skip": true,
+   "reason": "The parent step (*[contains(@name,...)]) matches nodes of any type; a class chain step must name a concrete XCUIElementType."
+  },
+  {
+   "id": "x446",
+   "skip": true,
+   "reason": "Node test is * (any type); a class chain step must name a concrete XCUIElementType."
+  },
+  {
+   "id": "x447",
+   "skip": true,
+   "reason": "normalize-space() is an XPath-only function; class chain compares raw attribute values and cannot collapse whitespace."
+  },
+  {
+   "id": "x448",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"dapogec_reneg_zugo\"`]"
+  },
+  {
+   "id": "x449",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Mu je Ge Gohaz\"`]"
+  },
+  {
+   "id": "x450",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label CONTAINS \"Bevef Daw\"`]"
+  },
+  {
+   "id": "x451",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Bowep ge mipunaco\"`]"
+  },
+  {
+   "id": "x452",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Raf ra\" || name == \"HinefovigocEzehefuc.honeGolepu\"`]"
+  },
+  {
+   "id": "x453",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Tazeviz Tawod & Ruwoz\"`]"
+  },
+  {
+   "id": "x454",
+   "skip": true,
+   "reason": "Uses the following-sibling axis ([1]); class chain cannot navigate between siblings."
+  },
+  {
+   "id": "x455",
+   "skip": true,
+   "reason": "Node test is * (any type), so no concrete class can be used in the chain even though the OR/AND logic maps to || / &&."
+  },
+  {
+   "id": "x456",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Cijahil:\"`]"
+  },
+  {
+   "id": "x457",
+   "skip": true,
+   "reason": "Uses the following-sibling axis ([1]); class chain cannot navigate between siblings."
+  },
+  {
+   "id": "x458",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Galufaz Poz Gohaz Ruwoz\"`]"
+  },
+  {
+   "id": "x459",
+   "chain": "-ios class chain:**/XCUIElementTypeOther/XCUIElementTypeButton[`name == \"a\"`]"
+  },
+  {
+   "id": "x460",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Sefasi meb ruliv\"`]"
+  },
+  {
+   "id": "x461",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`accessible == true && enabled == false`]"
+  },
+  {
+   "id": "x462",
+   "skip": true,
+   "reason": "Node test is * (any type) with only name/label predicates; class chain requires a concrete XCUIElementType."
+  },
+  {
+   "id": "x463",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Vq1\"`]"
+  },
+  {
+   "id": "x464",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Nebonozopurus gatejese\"`]"
+  },
+  {
+   "id": "x465",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Tosu goz Pekufes ce\"`]"
+  },
+  {
+   "id": "x466",
+   "skip": true,
+   "reason": "Trailing [1] positional predicate keeps only the first match; class chain returns all matches and cannot select by index."
+  },
+  {
+   "id": "x467",
+   "skip": true,
+   "reason": "Absolute path with positional indexes (Window[1], Other[1], Button[2]); class chain has no positional selection and starts from **/."
+  },
+  {
+   "id": "x468",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Galufaz poz\"`]"
+  },
+  {
+   "id": "x469",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Bedoce mazejuz\"`]"
+  },
+  {
+   "id": "x470",
+   "skip": true,
+   "reason": "Node test is * (any type); no concrete XCUIElementType can be given for the class chain step."
+  },
+  {
+   "id": "x471",
+   "skip": true,
+   "reason": "Uses the following-sibling axis ([1]); class chain cannot navigate between siblings."
+  },
+  {
+   "id": "x472",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Hijareci Logozeb gohaz hapeto lorope la sih, wigobur mi t loh gisu so kasoc teg zov.\"`]"
+  },
+  {
+   "id": "x473",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Rigi Vq1\"`]"
+  },
+  {
+   "id": "x474",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Wezid so ceciful su tazeviz sehoj fojo husuge rolafa.\"`]"
+  },
+  {
+   "id": "x475",
+   "skip": true,
+   "reason": "Node test is * (any type) with only a name predicate; class chain requires a concrete XCUIElementType."
+  },
+  {
+   "id": "x476",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`name CONTAINS \"WimazatOzuv.kumogigafOsen\"`]"
+  },
+  {
+   "id": "x477",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Diteda\"`]"
+  },
+  {
+   "id": "x478",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"a\"`]"
+  },
+  {
+   "id": "x479",
+   "skip": true,
+   "reason": "Node test is * (any type) with name/enabled predicates; a class chain step must name a concrete XCUIElementType."
+  },
+  {
+   "id": "x480",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name CONTAINS \"Sosedeki bihi\"`]"
+  },
+  {
+   "id": "x481",
+   "skip": true,
+   "reason": "Uses the following-sibling axis; class chain cannot navigate between siblings."
+  },
+  {
+   "id": "x482",
+   "chain": "-ios class chain:**/XCUIElementTypeSecureTextField[`name == \"FetuwozaNihelavAvuv.kamOseberor\"`]"
+  },
+  {
+   "id": "x483",
+   "skip": true,
+   "reason": "Numeric comparison on the frame coordinate x (@x>60) is not a supported class chain predicate; class chain filters only on accessibility attributes and string operators."
+  },
+  {
+   "id": "x484",
+   "skip": true,
+   "reason": "Node test is * (any type); no concrete XCUIElementType can be used in the class chain step."
+  },
+  {
+   "id": "x485",
+   "skip": true,
+   "reason": "Uses the following-sibling axis plus position()=1; class chain cannot traverse siblings or select by position."
+  },
+  {
+   "id": "x486",
+   "skip": true,
+   "reason": "Node test is * (any type) although the two CONTAINS clauses would map to label CONTAINS ... && label CONTAINS ...; a class chain step still needs a concrete class."
+  },
+  {
+   "id": "x487",
+   "skip": true,
+   "reason": "Uses the preceding-sibling axis; class chain cannot move backwards between siblings."
+  },
+  {
+   "id": "x488",
+   "skip": true,
+   "reason": "last()-1 selects the penultimate element of the sequence; class chain has no positional selection."
+  },
+  {
+   "id": "x489",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"WefaniBedufeDanu.gotePebazoh\" && label == \"Doso mi je dobe\"`]"
+  },
+  {
+   "id": "x490",
+   "skip": true,
+   "reason": "Node test is * (any type); the chained predicates would just be AND-ed, but class chain requires a concrete XCUIElementType."
+  },
+  {
+   "id": "x491",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name == \"FetuwozaNihelavAvuv.mipunaco\"`]"
+  },
+  {
+   "id": "x492",
+   "skip": true,
+   "reason": "Positional indexes on untyped steps ((...)[2] and child::*[2]); class chain can neither select untyped nodes nor by position."
+  },
+  {
+   "id": "x493",
+   "skip": true,
+   "reason": "Node test is * (any type) with value predicates; a class chain step must name a concrete XCUIElementType."
+  },
+  {
+   "id": "x494",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Fiwit Hoj\"`]"
+  },
+  {
+   "id": "x495",
+   "skip": true,
+   "reason": "Selects the 1st match of the result sequence ((...)[1]); class chain returns all matches and cannot restrict by index."
+  },
+  {
+   "id": "x496",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Pako geviv: Vq1\"`]"
+  },
+  {
+   "id": "x497",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`name CONTAINS \"CizuBubezotOcahijaLenu.sedunElerozegaCawogeg\"`]"
+  },
+  {
+   "id": "x498",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`value == \"KO\"`]"
+  },
+  {
+   "id": "x499",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"0 hopetanatiden jumumol\"`]"
+  },
+  {
+   "id": "x500",
+   "skip": true,
+   "reason": "Uses the following-sibling axis ([1]); class chain cannot navigate between siblings."
+  },
+  {
+   "id": "x501",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"T tete goded\"`]"
+  },
+  {
+   "id": "x502",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Nofe tazeviz laciwuj\"`]"
+  },
+  {
+   "id": "x503",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Picama tonodo t roki sedale mipunaco gisu cacu meb lilicep navecuhu havilazijik.\"`]"
+  },
+  {
+   "id": "x504",
+   "skip": true,
+   "reason": "Uses the following-sibling axis plus a predicate/index on the sibling; iOS class chain can only match an element by its own attributes or by a downward path, so sibling relationships cannot be expressed."
+  },
+  {
+   "id": "x505",
+   "chain": "-ios class chain:**/XCUIElementTypeSecureTextField[`name == \"FohuVeluHasIkucilelerovUgit.voceseruBiful\"`]"
+  },
+  {
+   "id": "x506",
+   "skip": true,
+   "reason": "Uses the following-sibling axis (first sibling of any type); class chain has no sibling axis and no wildcard, so the same element cannot be selected."
+  },
+  {
+   "id": "x507",
+   "skip": true,
+   "reason": "Matches the XPath text node (text()) of an element of unspecified type; class chain has no text() equivalent and requires an explicit class name."
+  },
+  {
+   "id": "x508",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"HosidoLitokazajiCimo.dijivOdozev\"`][1]"
+  },
+  {
+   "id": "x509",
+   "chain": "-ios class chain:**/XCUIElementTypeCell[`name == \"a\"`][2]"
+  },
+  {
+   "id": "x510",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Vilokor\"`][3]"
+  },
+  {
+   "id": "x511",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Kop velotop zir meb nul la nahinuh\"`]"
+  },
+  {
+   "id": "x512",
+   "skip": true,
+   "reason": "Uses the following-sibling axis; class chain cannot traverse to siblings, only downward from a matched element."
+  },
+  {
+   "id": "x513",
+   "skip": true,
+   "reason": "Uses following-sibling with a not() filter and index; class chain supports neither the sibling axis nor negation of an attribute test."
+  },
+  {
+   "id": "x514",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Fej\"`]"
+  },
+  {
+   "id": "x515",
+   "skip": true,
+   "reason": "No element type is constrained (//*), and an iOS class chain requires an explicit class name at every step (there is no wildcard type), so 'starts with' alone cannot be reproduced."
+  },
+  {
+   "id": "x516",
+   "skip": true,
+   "reason": "No element type is constrained (//*); a class chain must name a concrete class for each step, so this any-type predicate cannot be expressed."
+  },
+  {
+   "id": "x517",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires an explicit class name, so the any-type label match cannot be expressed."
+  },
+  {
+   "id": "x518",
+   "skip": true,
+   "reason": "Uses the following-sibling axis (first sibling of any type); not expressible in class chain."
+  },
+  {
+   "id": "x519",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[2]"
+  },
+  {
+   "id": "x520",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires an explicit class name for each chain step, so the any-type name/label match cannot be reproduced."
+  },
+  {
+   "id": "x521",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Namatir wepes je dobe\"`]"
+  },
+  {
+   "id": "x522",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Bika mufig rigi lojo la ri\"`]"
+  },
+  {
+   "id": "x523",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Fericow goz pobi fodani, Lenapa gusuri, RI\"`]"
+  },
+  {
+   "id": "x524",
+   "chain": "-ios class chain:**/XCUIElementTypeSecureTextField[`name == \"FogigIpavoWibi.mipunaco\"`]"
+  },
+  {
+   "id": "x525",
+   "skip": true,
+   "reason": "Uses following-sibling of an unspecified type plus a document-order index; class chain cannot traverse siblings."
+  },
+  {
+   "id": "x526",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Meli bika tazeviz\" OR name CONTAINS \"Jeb fabis tuve\"`]"
+  },
+  {
+   "id": "x527",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Vilokor\"`]"
+  },
+  {
+   "id": "x528",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name CONTAINS \"VegAluGezamIrez.kusibEtapAjijo\"`]"
+  },
+  {
+   "id": "x529",
+   "skip": true,
+   "reason": "The XPath predicate is an element-type existence test (cell that has a Button child); class chain predicates only compare element attributes, and a path step (Cell/Button) would return the buttons, not the cells."
+  },
+  {
+   "id": "x530",
+   "skip": true,
+   "reason": "Not a valid XPath expression ('Vq1' appended outside the parentheses), so there is no element set that could be matched."
+  },
+  {
+   "id": "x531",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`name == \"FetuwozaNihelavAvuv.jizobawUwohacan\"`]"
+  },
+  {
+   "id": "x532",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires a concrete class name for each step, so this any-type name match cannot be expressed."
+  },
+  {
+   "id": "x533",
+   "chain": "-ios class chain:**/XCUIElementTypeCell/XCUIElementTypeButton"
+  },
+  {
+   "id": "x534",
+   "skip": true,
+   "reason": "Matches the element's text content (contains(., \"a\")); class chain has no way to match text nodes and cannot guarantee label/value/name equals the text content."
+  },
+  {
+   "id": "x535",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"limazene migewovig.\"`]"
+  },
+  {
+   "id": "x536",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain steps must name a concrete class, so an any-type attribute test cannot be reproduced."
+  },
+  {
+   "id": "x537",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Cac luvuzapagu tosu\"`]"
+  },
+  {
+   "id": "x538",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label == \"Puba sefasi\"`]"
+  },
+  {
+   "id": "x539",
+   "skip": true,
+   "reason": "Union of two XPath branches (|) with a context-dependent negation; a single class chain cannot express a union."
+  },
+  {
+   "id": "x540",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`value == \"LO\"`]"
+  },
+  {
+   "id": "x541",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires an explicit class name for every step, so this any-type attribute test cannot be expressed."
+  },
+  {
+   "id": "x542",
+   "skip": true,
+   "reason": "Selects the last button of the whole match set (last()); class chain only supports fixed numeric indices and cannot express 'last'."
+  },
+  {
+   "id": "x543",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Hero Mipunaco\"`]"
+  },
+  {
+   "id": "x544",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`label CONTAINS \"Fowani je namatir, £2 so dom juguwoj fowani zov hat namatir.\"`]"
+  },
+  {
+   "id": "x545",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Lugatej pejun huregad\"`]"
+  },
+  {
+   "id": "x546",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires a concrete class name in each step, so this any-type attribute pair cannot be reproduced."
+  },
+  {
+   "id": "x547",
+   "skip": true,
+   "reason": "Uses the following-sibling axis; class chain can only descend from a matched element and cannot reach siblings."
+  },
+  {
+   "id": "x548",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"DacinIjaVudaKecemoRisu.fiwobozokeZutaralEboBerutOzok\" AND label == \"Jaluzamiv\"`]"
+  },
+  {
+   "id": "x549",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Logozeb gohaz, Lenapa gusuri, RI\"`]"
+  },
+  {
+   "id": "x550",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`visible == 1`]"
+  },
+  {
+   "id": "x551",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Wuwisivopu Galufaz Poz Gohaz dobe\"`]"
+  },
+  {
+   "id": "x552",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Gojo fo\"`]"
+  },
+  {
+   "id": "x553",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Ge birel\"`]"
+  },
+  {
+   "id": "x554",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Luzaf jutal (1 rog je 5 banadi)\"`]"
+  },
+  {
+   "id": "x555",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"2 fecegiv je poz!\"`]"
+  },
+  {
+   "id": "x556",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Picama lugatej bika tuve laciwuj bi pi hat wekukos bika miwokub. Zov cuba 180 lide rese dom rog toral dom rigi sibo je tafiz.\"`]"
+  },
+  {
+   "id": "x557",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Pekufes Lowefore Fika\"`]"
+  },
+  {
+   "id": "x558",
+   "skip": true,
+   "reason": "Uses the following-sibling axis with a predicate and index; class chain has no sibling axis."
+  },
+  {
+   "id": "x559",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Pekufes Ce\"`]"
+  },
+  {
+   "id": "x560",
+   "skip": true,
+   "reason": "No element type is constrained (//*); a class chain step must name a concrete class, so this any-type name match cannot be reproduced."
+  },
+  {
+   "id": "x561",
+   "skip": true,
+   "reason": "Union of two XPath branches (|) with no element type; class chain supports neither union nor a wildcard class."
+  },
+  {
+   "id": "x562",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Pajap goz dobe gatejese\"`]"
+  },
+  {
+   "id": "x563",
+   "chain": "-ios class chain:**/XCUIElementTypeSecureTextField[`name == \"FetuwozaNihelavAvuv.jizobawUwohacan\"`]"
+  },
+  {
+   "id": "x564",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"taka_vawotub_giwap\"`][1]"
+  },
+  {
+   "id": "x565",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"3398\"`]"
+  },
+  {
+   "id": "x566",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Dewujumu wezujewab\"`]"
+  },
+  {
+   "id": "x567",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Dab je tafiz\"`]"
+  },
+  {
+   "id": "x568",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Vale kared, Vq1\"`]"
+  },
+  {
+   "id": "x569",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Vq1\"`]"
+  },
+  {
+   "id": "x570",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires an explicit class name at each step, so the any-type label match cannot be expressed."
+  },
+  {
+   "id": "x571",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Picama rajer t ruliv nepacu.\"`]"
+  },
+  {
+   "id": "x572",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Busu camenup kon zov cog rufosi je farowos votu bika tazeviz:\"`]"
+  },
+  {
+   "id": "x573",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Mu je Rigi Gohaz\"`]"
+  },
+  {
+   "id": "x574",
+   "skip": true,
+   "reason": "Selects the last matching StaticText of the set (last()); class chain supports only fixed numeric indices."
+  },
+  {
+   "id": "x575",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Romor wepes je robo\\n7393\"`][1]"
+  },
+  {
+   "id": "x576",
+   "skip": true,
+   "reason": "Uses the parent:: axis (button -> parent Other -> ScrollView child); class chain can only traverse downward, never upward to an ancestor."
+  },
+  {
+   "id": "x577",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain steps must name a concrete class, so this any-type name match cannot be reproduced."
+  },
+  {
+   "id": "x578",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"FetuwozaNihelavAvuv.hamahiduZefopihi\"`]"
+  },
+  {
+   "id": "x579",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Hicepe\"`]"
+  },
+  {
+   "id": "x580",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires an explicit class name in each step, so this any-type name/enabled test cannot be expressed."
+  },
+  {
+   "id": "x581",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"a\"`]"
+  },
+  {
+   "id": "x582",
+   "skip": true,
+   "reason": "Uses the following-sibling axis (first sibling of any type); not expressible in class chain."
+  },
+  {
+   "id": "x583",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"SihiBi.pusasePejazuweVobofe\"`]"
+  },
+  {
+   "id": "x584",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires a concrete class name for each step, so this any-type label/enabled test cannot be reproduced."
+  },
+  {
+   "id": "x585",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"jila\"`]"
+  },
+  {
+   "id": "x586",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Nebonozopurus\"`]"
+  },
+  {
+   "id": "x587",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Dobe monuw teg \" AND enabled == 0`]"
+  },
+  {
+   "id": "x588",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Bedoce\"`]"
+  },
+  {
+   "id": "x589",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Navecuhu laciwuj\"`]"
+  },
+  {
+   "id": "x590",
+   "skip": true,
+   "reason": "Union of two XPath branches (|); a single class chain cannot select elements from two independent branches."
+  },
+  {
+   "id": "x591",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires an explicit class name for every step, so this any-type name/label test cannot be expressed."
+  },
+  {
+   "id": "x592",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain steps must name a concrete class, so this any-type value match cannot be reproduced."
+  },
+  {
+   "id": "x593",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`selected == 1`]"
+  },
+  {
+   "id": "x594",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Bika mipunaco zuf nemu facelan ri\"`]"
+  },
+  {
+   "id": "x595",
+   "skip": true,
+   "reason": "No element type is constrained (//*), and XPath matches() is an unanchored regex test whereas class chain MATCHES requires a whole-string match, so the same element set cannot be returned."
+  },
+  {
+   "id": "x596",
+   "skip": true,
+   "reason": "No element type is constrained and the predicate negates a CONTAINS test (not(contains(...))); class chain cannot express negated substring tests or an unnamed class."
+  },
+  {
+   "id": "x597",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"waviseh risepa\"`]"
+  },
+  {
+   "id": "x598",
+   "skip": true,
+   "reason": "No element type is constrained (//*); class chain requires an explicit class name at each step, so this any-type label match cannot be expressed."
+  },
+  {
+   "id": "x599",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Zov zir meb la farucevo teg su rociri Hijareci Logozeb tazeviz\"`]"
+  },
+  {
+   "id": "x600",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Dobe rolafa: \"`]"
+  },
+  {
+   "id": "x601",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Hero Sosedeki laciwuj\"]"
+  },
+  {
+   "id": "x602",
+   "skip": true,
+   "reason": "Class chain predicates are NSPredicates and have no string-length function, so 'label longer than 3 characters' cannot be tested."
+  },
+  {
+   "id": "x603",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Vale\"`]"
+  },
+  {
+   "id": "x604",
+   "skip": true,
+   "reason": "The predicate tests for a descendant XCUIElementTypeButton; class chain cannot express descendant-axis existence checks."
+  },
+  {
+   "id": "x605",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType and the predicate gives no usable type."
+  },
+  {
+   "id": "x606",
+   "skip": true,
+   "reason": "XPath selects the 1st node in document order; class chain has no global nth-match (positional index) selection."
+  },
+  {
+   "id": "x607",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType, so a case-insensitive label search over all types is not expressible."
+  },
+  {
+   "id": "x608",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`enabled == 0`]"
+  },
+  {
+   "id": "x609",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label CONTAINS \"WOJ\"`]"
+  },
+  {
+   "id": "x610",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Vagohap Runero\"`]"
+  },
+  {
+   "id": "x611",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Vq1\"`]"
+  },
+  {
+   "id": "x612",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType and no type can be inferred."
+  },
+  {
+   "id": "x613",
+   "chain": "-ios class chain:**/XCUIElementTypeImage[`name == \"sibo_gasupe\"`]"
+  },
+  {
+   "id": "x614",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType and none can be derived from the two label conditions."
+  },
+  {
+   "id": "x615",
+   "skip": true,
+   "reason": "Uses following-sibling and child axes (plus an unspecified element type); class chain has no sibling or backward navigation."
+  },
+  {
+   "id": "x616",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Sosedeki gatejese\"`]"
+  },
+  {
+   "id": "x617",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Zov’di nofezi je foba t lefe jutal ho\"`]"
+  },
+  {
+   "id": "x618",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Sehoj dom fabis tuve cejewazipi votu ce, jeb dom namatir zov varu je dobe votu.\"`]"
+  },
+  {
+   "id": "x619",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"WefaniBedufeDanu.gotePebazoh\"`]"
+  },
+  {
+   "id": "x620",
+   "skip": true,
+   "reason": "Requires a descendant test inside the cell (.//XCUIElementTypeStaticText) and then a child relation from that cell; descendant existence checks are not expressible in class chain."
+  },
+  {
+   "id": "x621",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x622",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"lojo la peworumezop vamalul rese bika razuw.\"`]"
+  },
+  {
+   "id": "x623",
+   "skip": true,
+   "reason": "//Cell//Button is an arbitrary-depth descendant relation; class chain only allows a leading '**' followed by fixed parent/child steps."
+  },
+  {
+   "id": "x624",
+   "skip": true,
+   "reason": "Uses the ancestor axis; class chain cannot navigate upwards from a matched element."
+  },
+  {
+   "id": "x625",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`NOT (name == \"a\")`]"
+  },
+  {
+   "id": "x626",
+   "skip": true,
+   "reason": "Selects the 2nd XCUIElementTypeCell in document order globally; class chain has no global positional index."
+  },
+  {
+   "id": "x627",
+   "skip": true,
+   "reason": "Uses the following-sibling axis; class chain has no sibling navigation."
+  },
+  {
+   "id": "x628",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Picama minevili dom fabis tuve zov'vu la wigobur kop gohaz votu. Kame gisu pi kevoza nilani luvuce kesur.\"`]"
+  },
+  {
+   "id": "x629",
+   "skip": true,
+   "reason": "Selects the 2nd matching node in document order; class chain has no global positional index."
+  },
+  {
+   "id": "x630",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label CONTAINS \"Lulik gusuri teg Vq1 jidur figuleni\"`]"
+  },
+  {
+   "id": "x631",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x632",
+   "chain": "-ios class chain:**/XCUIElementTypeSecureTextField[`name == \"TinehaniDezirivepomuTija.mipunaco\"`]"
+  },
+  {
+   "id": "x633",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Riza Vozime Dina\"`]"
+  },
+  {
+   "id": "x634",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Vq1\"`]"
+  },
+  {
+   "id": "x635",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x636",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Bika fabis tuve devihib\"`]"
+  },
+  {
+   "id": "x637",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label == \"Bika wacisugik mazejuz cuba zecu jizorawohuni vamalul\"`]"
+  },
+  {
+   "id": "x638",
+   "skip": true,
+   "reason": "Numeric comparison @value > 5; 'value' is a string attribute and class chain/NSPredicate cannot perform a reliable numeric greater-than test on it."
+  },
+  {
+   "id": "x639",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`value == \"Su pejun zad zecu muho je zov.\"`]"
+  },
+  {
+   "id": "x640",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x641",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x642",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Revoje Fabis nig se so mi gakiwoso\"`]"
+  },
+  {
+   "id": "x643",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"£\"`]"
+  },
+  {
+   "id": "x644",
+   "skip": true,
+   "reason": "Selects the 1st matching node in document order; class chain has no global positional index."
+  },
+  {
+   "id": "x645",
+   "skip": true,
+   "reason": "Uses the following-sibling axis (and an unspecified element type); class chain cannot navigate to siblings."
+  },
+  {
+   "id": "x646",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label CONTAINS \"Nepureze hilubodamo\"`]"
+  },
+  {
+   "id": "x647",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Tazeviz dememer\"`]"
+  },
+  {
+   "id": "x648",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x649",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Lefe jutal (6 banadi je 5 weboc)\"`]"
+  },
+  {
+   "id": "x650",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x651",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x652",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"HosidoLitokazajiCimo.dijivOdozev\"`]"
+  },
+  {
+   "id": "x653",
+   "skip": true,
+   "reason": "XPath union of two location sets built with preceding/following-sibling axes and unspecified element types; class chain supports neither unions nor sibling navigation."
+  },
+  {
+   "id": "x654",
+   "chain": "-ios class chain:**/XCUIElementTypeApplication/XCUIElementTypeWindow/XCUIElementTypeButton"
+  },
+  {
+   "id": "x655",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Vq1\"`]"
+  },
+  {
+   "id": "x656",
+   "chain": "-ios class chain:**/XCUIElementTypeTextField[`placeholderValue == \"a\"`]"
+  },
+  {
+   "id": "x657",
+   "skip": true,
+   "reason": "Combines a global positional index with the following-sibling axis and an unspecified element type; none of these are expressible in class chain."
+  },
+  {
+   "id": "x658",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Hero Mipunaco\"`]"
+  },
+  {
+   "id": "x659",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x660",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name CONTAINS \"Sefasi PO:\"`]"
+  },
+  {
+   "id": "x661",
+   "skip": true,
+   "reason": "Selects the 2nd XCUIElementTypeButton in document order globally; class chain has no global positional index."
+  },
+  {
+   "id": "x662",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Fowani wumesok muhevuw bika namatir ditar. Zov cuba £20.00 felawuhuh ho bika juvira ditar.\"`]"
+  },
+  {
+   "id": "x663",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  },
+  {
+   "id": "x664",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Zucubamo Wojav Tosu\"`]"
+  },
+  {
+   "id": "x665",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name CONTAINS \"Disu mazejuz\"`]"
+  },
+  {
+   "id": "x666",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType, so the enabled+label combination over all types is not expressible."
+  },
+  {
+   "id": "x667",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Namatir ditar\"`]"
+  },
+  {
+   "id": "x668",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Tazeviz dememer\"`]"
+  },
+  {
+   "id": "x669",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`label CONTAINS \"Sefasi so meb vusalisafe\"`]"
+  },
+  {
+   "id": "x670",
+   "skip": true,
+   "reason": "Uses count() over descendant nodes; class chain cannot count an element's descendants."
+  },
+  {
+   "id": "x671",
+   "skip": true,
+   "reason": "Uses the following-sibling axis (and an unspecified element type); class chain cannot navigate to siblings."
+  },
+  {
+   "id": "x672",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Nehavona demimel su tazeviz\"`]"
+  },
+  {
+   "id": "x673",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`label CONTAINS \"Giji Ricorikup Hohaveh\"`]"
+  },
+  {
+   "id": "x674",
+   "chain": "-ios class chain:**/XCUIElementTypeButton[`name == \"Nig bika riv wisawu\"`]"
+  },
+  {
+   "id": "x675",
+   "chain": "-ios class chain:**/XCUIElementTypeOther[`label == \"Logozeb gohaz, Lenapa gusuri, RIG\"`]"
+  },
+  {
+   "id": "x676",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType (even though a MATCHES predicate would cover the regex part)."
+  },
+  {
+   "id": "x677",
+   "chain": "-ios class chain:**/XCUIElementTypeStaticText[`name == \"Tefoku zov hat namatir wepes, zov lojo varu je nig bika juvira wisawu\"`]"
+  },
+  {
+   "id": "x678",
+   "skip": true,
+   "reason": "'//*' matches elements of any type; class chain requires an explicit XCUIElementType."
+  }
+ ]
+}
