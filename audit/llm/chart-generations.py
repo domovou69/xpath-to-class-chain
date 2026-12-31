@@ -10,7 +10,7 @@ GENS = ['5', '5.5', '5.6']
 LINES = [('Opus', 'opus', [(62.5, 6, '70k (24k)', 11.6, 3.11), (83.6, 1, '80k (36k)', 10.8, 2.70), (88.6, 3, '53k (11k)', 5.9, 1.94)]),
          ('Sonnet', 'sonnet', [(56.5, 12, '140k (81k)', 21.8, 2.27), (64.0, 5, '54k (12k)', 4.6, 0.99), (85.9, 7, '52k (10k)', 4.4, 0.95)])]
 CONV = 93.6
-X = [110, 250, 385]
+X = [128, 256, 385]
 def py(s): return 344 - (s - 40) * 274 / 60
 
 def text(x, y, s, cls, anchor='start'): return f'<text class="{cls}" x="{x}" y="{y:.1f}" text-anchor="{anchor}">{s}</text>'
@@ -37,7 +37,7 @@ for s in range(40, 101, 20):
     o.append(f'<line class="grid" x1="70" x2="430" y1="{py(s):.1f}" y2="{py(s):.1f}"/>' + text(62, py(s) + 4, s, 't2', 'end'))
 o.append('<line class="axis" x1="70" x2="430" y1="344" y2="344"/><line class="axis" x1="70" x2="70" y1="70" y2="344"/>')
 o += [text(x, 364, g, 'name', 'middle') for x, g in zip(X, GENS)]
-o.append(text(250, 384, 'Claude generation', 't2', 'middle'))
+o.append(text(256, 384, 'Claude generation', 't2', 'middle'))
 o.append(f'<line class="ref" x1="70" x2="430" y1="{py(CONV):.1f}" y2="{py(CONV):.1f}"/>'
          + text(76, py(CONV) - 8, f'<tspan class="name">Converter</tspan> S {CONV} · 0 wrong · free', 'sub'))
 for name, key, pts in LINES:
