@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws ../llm-chart-generations.svg: S (edge cases) by Claude generation against the converter,
-with wrong chains (real and edge), output tokens, time and cost per run.
+with a table of both scores, wrong chains (real and edge), output tokens, time and cost per run.
 Usage: python3 chart-generations.py
 Numbers: coverage-report.md, "Claude 5.6 at effort medium" (scoring v1, as in article 2)."""
 import os
@@ -12,14 +12,17 @@ DATES = ['Feb 2026', 'Jun–Jul 2026', 'Sep 2026', 'Dec 2026']
 LINES = [('Opus', 'opus', [(51.5, (6, 5), 24, '166k (120k)', 47.1, 5.75), (62.5, (3, 3), 16, '70k (24k)', 11.6, 3.11), (83.6, (0, 1), 8, '80k (36k)', 10.8, 2.70), (88.6, (0, 3), 2, '53k (11k)', 5.9, 1.94)]),
          ('Sonnet', 'sonnet', [(48.9, (26, 13), 19, '86k (51k)', 23.1, 2.58), (56.5, (2, 10), 17, '140k (81k)', 21.8, 2.27), (64.0, (0, 5), 12, '54k (12k)', 4.6, 0.99), (85.9, (2, 5), 3, '52k (10k)', 4.4, 0.95)])]
 CONV = 93.6
+CONV_R = 96.0
+# R (real locators) per generation
+REAL = {'opus': (93.9, 94.5, 95.4, 95.4), 'sonnet': (89.1, 95.2, 91.6, 95.1)}
 X = [108, 190, 272, 354]
 def py(s): return 344 - (s - 40) * 274 / 60
 
 def text(x, y, s, cls, anchor='start'): return f'<text class="{cls}" x="{x}" y="{y:.1f}" text-anchor="{anchor}">{s}</text>'
-COLS = (556, 606, 684, 738, 784, 834, 886)   # right edges: skip, wrong (edge), wrong (real), tokens, thinking, min, cost
+COLS = (552, 588, 636, 686, 734, 784, 828, 876, 922)   # right edges: edge score, skip, wrong; real score, wrong; tokens, thinking, min, cost
 def row(y, vals, cls): return ''.join(text(x, y, v, cls, 'end') for x, v in zip(COLS, vals))
 
-o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 446" width="900" height="446" role="img" aria-label="Claude 5.6 almost matches the converter on real locators">',
+o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 934 446" width="934" height="446" role="img" aria-label="Claude 5.6 almost matches the converter on real locators">',
      '''<style>
   svg { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
   .t1 { fill: #0b0b0b; font-size: 16px; font-weight: 600; }
@@ -33,9 +36,9 @@ o = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 446" width="900" 
   .c-opus { fill: #2a78d6; } .c-sonnet { fill: #eb6834; } .dot { stroke: #fcfcfb; stroke-width: 2; }
   .l-opus { stroke: #2a78d6; } .l-sonnet { stroke: #eb6834; }
 </style>''',
-     '<rect width="900" height="446" rx="8" fill="#fcfcfb"/>',
+     '<rect width="934" height="446" rx="8" fill="#fcfcfb"/>',
      text(70, 28, 'Claude 5.6 almost matches the converter on real locators', 't1'),
-     text(70, 48, 'XPath → iOS class chain, plain request. Real locators: Opus 95.4, Sonnet 95.1, converter 96.0. Edge cases: chart.', 'sub'),
+     text(70, 48, 'XPath → iOS class chain, plain request. Chart: edge cases. Real locators: table.', 'sub'),
      text(22, 207, 'Score on edge cases (of 100)', 't2', 'middle').replace('<text ', '<text transform="rotate(-90 22 207)" ')]
 for s in range(40, 101, 20):
     o.append(f'<line class="grid" x1="70" x2="400" y1="{py(s):.1f}" y2="{py(s):.1f}"/>' + text(62, py(s) + 4, s, 't2', 'end'))
@@ -54,16 +57,16 @@ for name, key, pts in LINES:
         if key == 'sonnet' and x == X[-1]: tx, ty = x + 31, y + 9   # clear of its own line
         o.append(f'<circle class="dot c-{key}" cx="{x}" cy="{y:.1f}" r="6"/>'
                  + text(tx, ty, s, f'v c-{key}', 'middle'))
-o.append(text(606, 78, 'Edge cases (115)', 'hd', 'end') + text(684, 78, 'Real (563)', 'hd', 'end') + text(784, 78, 'tokens', 'hd', 'end'))
-o.append('<line class="rule" x1="504" x2="606" y1="84" y2="84"/><line class="rule" x1="620" x2="684" y1="84" y2="84"/>')
-o.append(row(100, ('skip', 'wrong', 'wrong', '', '(thinking)', 'min', 'cost'), 'hd'))
+o.append(text(636, 78, 'Edge cases (115)', 'hd', 'end') + text(734, 78, 'Real (563)', 'hd', 'end') + text(828, 78, 'tokens', 'hd', 'end'))
+o.append('<line class="rule" x1="518" x2="636" y1="84" y2="84"/><line class="rule" x1="652" x2="734" y1="84" y2="84"/>')
+o.append(row(100, ('score', 'skip', 'wrong', 'score', 'wrong', '', '(thinking)', 'min', 'cost'), 'hd'))
 y = 126
-o.append(text(437, y, 'Converter', 'name') + row(y, (0, 0, 0, '–', '', 'seconds', 'free'), 'lab'))
+o.append(text(437, y, 'Converter', 'name') + row(y, (CONV, 0, 0, CONV_R, 0, '–', '', 'seconds', 'free'), 'lab'))
 y += 32
 for name, key, pts in LINES:
-    for gen, (_, (real, edge), skip, tok, mins, cost) in zip(GENS, pts):
+    for gen, (s, (real, edge), skip, tok, mins, cost), r in zip(GENS, pts, REAL[key]):
         o.append(f'<circle class="c-{key}" cx="425" cy="{y - 4.5}" r="5"/>' + text(437, y, f'{name} {gen}', 'lab')
-                 + row(y, (skip, edge, real, *tok.split(), mins, f'${cost:.2f}'), 'lab'))
+                 + row(y, (s, skip, edge, r, real, *tok.split(), mins, f'${cost:.2f}'), 'lab'))
         y += 22
     y += 10
 b = lambda s: f'<tspan font-weight="600">{s}</tspan>'
