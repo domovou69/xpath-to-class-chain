@@ -9,7 +9,10 @@ GENS = ['5', '5.5', '5.6']
 LINES = [('Opus', '#2a78d6', [(62.5, 6), (83.6, 1), (88.6, 3)], -1),
          ('Sonnet', '#eb6834', [(56.5, 12), (64.0, 5), (85.9, 7)], 1)]
 CONV = 93.6
-W, H = 800, 470
+W, H = 1180, 520
+# output tokens (thinking), minutes, cost per run, per generation
+RUNS = {'Opus': [('70k (24k)', 11.6, 3.11), ('80k (36k)', 10.8, 2.70), ('53k (11k)', 5.9, 1.94)],
+        'Sonnet': [('140k (81k)', 21.8, 2.27), ('54k (12k)', 4.6, 0.99), ('52k (10k)', 4.4, 0.95)]}
 X = [150, 400, 650]
 def py(s): return 390 - (s - 40) * 300 / 60
 
@@ -34,7 +37,16 @@ for name, color, pts, side in LINES:
         o.append(f'<circle cx="{x}" cy="{y:.1f}" r="6" fill="{color}" stroke="#fcfcfb" stroke-width="2"/>'
                  f'<text x="{tx}" y="{ty:.1f}" font-size="14" font-weight="600" fill="{color}" text-anchor="middle">{s}</text>'
                  f'<text x="{tx}" y="{ty+14:.1f}" font-size="11" fill="#7a7872" text-anchor="middle">{wrong} wrong</text>')
-for i, (name, color, _, _) in enumerate(LINES):
-    o.append(f'<circle cx="{330+i*100}" cy="448" r="6" fill="{color}"/><text x="{342+i*100}" y="452" font-size="13" fill="#0b0b0b">{name}</text>')
+def cells(y, a, b, c, fill, size):
+    return ''.join(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" text-anchor="end">{v}</text>' for x, v in ((1010, a), (1070, b), (1140, c)))
+o.append(cells(100, 'output tokens (thinking)', 'min', 'cost', '#7a7872', 12))
+y = 134
+for name, color, _, _ in LINES:
+    o.append(f'<circle cx="790" cy="{y-4}" r="6" fill="{color}"/><text x="804" y="{y}" font-size="13" font-weight="600" fill="#0b0b0b">{name}</text>')
+    for gen, (tok, mins, cost) in zip(GENS, RUNS[name]):
+        y += 22
+        o.append(f'<text x="804" y="{y}" font-size="13" fill="#52514e">{gen}</text>' + cells(y, tok, mins, f'${cost:.2f}', '#52514e', 13))
+    y += 36
+o.append('<text x="60" y="495" font-size="12" fill="#7a7872">S = score on edge cases (0–100). R = score on real-world locators (0–100), stays at 92–95 for every point. 678 locators per run.</text>')
 o.append('</svg>')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'llm-chart-generations.svg'), 'w').write('\n'.join(o) + '\n')
