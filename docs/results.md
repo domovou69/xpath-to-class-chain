@@ -24,7 +24,7 @@ Older versions were not checked: WDA's class chain and predicate handling may be
 | Wrong chains   | none                                                                                                  | none for Opus 5.5 and Sonnet 5.5; Haiku 5.5 sent 5                                                           |
 | Best result    | **The converter is the maximum**: it converted 579 of 676 locators and skipped the rest with a reason | 560 of 676, i.e. 96.7 % of what the converter converted; nothing the converter misses was found by the model |
 
-**Recommendation:** use the converter. It is free, deterministic, and no model beat it on any case. Use an LLM only for the locators the converter skips on purpose, and check each chain it returns (with the harness in [`audit/harness`](../audit/harness) or on a device) before replacing the XPath: the model's answers were judged by an emulator, not by a device.
+**Recommendation:** use the converter. It is free, deterministic, and no model scored higher on real locators or on edge cases. (A few models wrote a chain for up to four locators the converter skips; two of those cases failed on a device in another form, the others are not a general rule or were never seen to match.) Use an LLM only for the locators the converter skips on purpose, and check each chain it returns (with the harness in [`audit/harness`](../audit/harness) or on a device) before replacing the XPath: the model's answers were judged by an emulator, not by a device.
 
 **Final results** (one run per model over all 678 locators; "plain" is a plain request to convert the locators, "with rules" adds the rules prompt `prompt-v4`; R and S defined below the table):
 
@@ -58,6 +58,21 @@ The same results as a chart: S against cost per run for the plain request (dots)
 Effort levels of the three 5.5 models on the plain request: a higher effort does not pay. Opus is flat from `low`, Sonnet gains most from `low` to `medium` and only 3.6 more at `max` for 4.6× the cost, Haiku is best at `medium`.
 
 ![Quality vs cost by effort level, plain request](../audit/llm-chart-efforts.svg)
+
+**Other models (pilot, 2026-12-31).** The same plain request through OpenRouter, one run each, in chunks of 100 locators. The conditions differ from the Claude runs, so compare only roughly:
+
+| Model | R | S | Converted vs converter | Wrong or invalid, real / edge | Cost |
+| --- | --- | --- | --- | --- | --- |
+| **Converter** | **96.0** | **93.6** | 100 % | 0 / 0 | free |
+| DeepSeek V4.1 Flash high | 95.4 | 63.4 | 96.0 % | 1 / 9 | $0.03 |
+| DeepSeek V4.1 Flash low | 95.4 | 70.8 | 97.1 % | 9 / 10 | $0.05 |
+| GLM-5.3 low | 91.1 | 53.6 | 89.1 % | 8 / 14 | $0.20 |
+| GLM-5.3 high | 75.2 | 50.8 | 75.1 % | 83 / 13 | $0.82 |
+| Qwen4-35B-A3B high | 76.5 | 37.1 | 71.7 % | 22 / 7 | $0.03 |
+| Qwen4-35B-A3B low | 64.5 | 23.8 | 58.5 % | 60 / 19 | $0.02 |
+| Gemma 4 31B, reasoning on | 55.8 | 22.9 | 51.5 % | 149 / 38 | $0.03 |
+
+DeepSeek is close to the converter on real locators, but every run sent wrong chains. The small open models (Qwen4, Gemma) are far behind. One bad chunk can move a score a lot, so do not read `high` against `low` as a trend. Details: [`audit/coverage-report.md`](../audit/coverage-report.md#other-models-through-openrouter-pilot).
 
 **Lookup speed.** A class chain is faster than the XPath it replaces, and the gain grows with the page: on a simulator and an iPhone 13 Pro Max it saved 22–29 % per lookup at every size from 100 to 2000 elements in the tree, which is 25 ms at 100 elements on the simulator and 676 ms at 2000 on the iPhone. The chain was faster in all 240 timed lookups.
 

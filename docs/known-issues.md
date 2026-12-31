@@ -8,7 +8,7 @@ Problems that were found and deliberately not fixed, sorted by priority. The rul
 
 Each row is tracked as an issue on the project board (#N); the table is the index agents read.
 
-Last reviewed: 2026-12-29.
+Last reviewed: 2026-12-31.
 
 | Priority | Title | Item | Seen in the corpus | Fix when |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@ Last reviewed: 2026-12-29.
 | P2 | A JS/TS XPath string that reaches the XPath call through a helper, a loop or another library | `const byX = s => driver.findElement('xpath', s); byX('//…')`, `['//…'].map(x => By.xpath(x))`, `for (const x of ['//…'])` `X += '/…'`, `By.xpath(L[name])` with the key in a variable, and `xpath.select('//…', doc)` of the npm package `xpath`: the string has no name the scanner follows, so it gets the `-ios class chain:` prefix and finds nothing. The same goes for a string that is joined later: `` `${a ? '//…' : '//…'}[1]` `` and `'//…'.replace('%s', n) + '//…'`. 1.0.4 does the same. | not measured | With the next change of `usedNames` / `nameOf` in `lib/context.js`, or if users report it |
 | P2 | `[.="OK"]` is copied into the chain | `//XCUIElementTypeButton[.="OK"]` is `exact` with ``**/XCUIElementTypeButton[`.="OK"`]``, which is not a valid predicate; it should be `unsupported`. 1.0.4 does the same. The page source of WDA has no text nodes, so the XPath finds nothing either: no working locator breaks. `contains(., "OK")` is already `unsupported`. | not measured | With the next change of `lib/predicates.js` |
 | P3 | Scanner scenarios of 1.0.4 with no test of their own | They work (run by hand on 2026-12-21) but no test holds them: `@iOSXCUITFindBy(priority = 1, xpath = …)`, Ruby `:xpath => '…'` and `xpaths '…'`, C# `FindElementByXPath`, an absolute `/XCUIElementTypeApplication/…` path in a file, a grouped `(//X)` with no index, `-h`. | – | With the next change of `test/scanner.test.js` |
+| P3 | `parent::` could be written as `/..` | The converter skips the parent axis. WDA's class chain parser accepts `/..`, and DeepSeek V4.1 used it for L296 (`//StaticText[@name="Vq1"]/parent::Other/ScrollView//Button[…]` → `**/Other/StaticText[…]/../ScrollView/**/Button[…]`). The harness says EQUAL, but the XPath matched nothing in all 200 trees, so this proves nothing yet. A skip today, not a wrong result. | L296; 5 locators use the parent axis | When a user asks, or with the next change of the axis code: first check it on trees where the XPath matches, then on a device |
 
 ## Not bugs
 

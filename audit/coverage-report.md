@@ -998,6 +998,57 @@ The 5.0 point differs in effort and CLI as well as in the model, and each point 
 - **CLI.** It was updated between October and December; input tokens of the two 5.5 runs on 2.1.358 are still about twice those of 5.6.
 - The verdicts come from mini-WDA, not from a device.
 
+## Other models through OpenRouter (pilot)
+
+Four models that are not Claude got the plain request on the same 678 locators (2026-12-31), one run per model and effort. The question was how far small open models and a cheap large one are from the converter.
+
+### Setup
+
+- [`llm/run-openrouter.js`](llm/run-openrouter.js): the text of [`llm/prompt.md`](llm/prompt.md) with no rules or hints; only the file handling is replaced, because the API has no folder. Seven chunks of 100 locators, no tools.
+- `qwen/qwen4-35b-a3b`, `google/gemma-4-31b-it`, `z-ai/glm-5.3`, `deepseek/deepseek-v4.1-flash-1214`, paid endpoints. None of them has an effort `medium`, so `low` and `high` were run; Gemma only has reasoning on or off (on here).
+- A chunk with broken JSON or missing ids was asked again, up to three times. That happened five times: Qwen4 low, DeepSeek low and high (once each), GLM high (twice).
+- Scored with the same `score.js` as the 5.6 runs; the converter scored beside them is unchanged.
+
+### Results
+
+| | Converter | DeepSeek high | DeepSeek low | GLM high | GLM low | Qwen4 high | Qwen4 low | Gemma |
+|---|---|---|---|---|---|---|---|---|
+| CORRECT | 527 | 511 | 520 | 402 | 481 | 409 | 337 | 293 |
+| DRIFT (approximate) | 52 | 45 | 42 | 33 | 35 | 6 | 2 | 5 |
+| WRONG | 0 | 7 | 8 | 8 | 12 | 9 | 9 | 11 |
+| INVALID (WDA rejects the chain) | 0 | 3 | 11 | 88 | 10 | 20 | 70 | 176 |
+| Skipped, rightly | 97 | 98 | 88 | 101 | 109 | 141 | 145 | 133 |
+| Skipped, though a chain exists (GAP) | 0 | 11 | 6 | 44 | 29 | 91 | 113 | 58 |
+| **R / S (v2)** | **96.0 / 93.6** | 95.2 / 56.6 | 95.0 / 63.8 | 58.3 / 39.8 | 89.7 / 42.9 | 72.0 / 32.1 | 52.2 / 6.3 | 25.6 / -5.0 |
+| R / S (v1) | 96.0 / 93.6 | 95.4 / 63.4 | 95.4 / 70.8 | 75.2 / 50.8 | 91.1 / 53.6 | 76.5 / 37.1 | 64.5 / 23.8 | 55.8 / 22.9 |
+| Wall time, min | seconds | 14.2 | 12.3 | 27.4 | 6.9 | 11.4 | 9.1 | 3.0 |
+| Output tokens (thinking) | — | 179k (147k) | 193k (161k) | 280k (244k) | 79k (52k) | 152k (121k) | 112k (79k) | 75k (42k) |
+| Cost, $ | — | 0.03 | 0.05 | 0.82 | 0.20 | 0.03 | 0.02 | 0.03 |
+
+GLM high: chunks 3 and 5 were answered twice, because two processes ran at once. The later answer is the one scored, whatever its result; the other is not kept. The cost of the discarded answers (about $0.2) is not in the table.
+
+- **DeepSeek is level with the Claude models on R**, and weaker on S. In the low run seven of its nine wrong chains on real locators copy an XPath sibling axis (`/following-sibling::*[1]`) into the chain; a skip is right there.
+- **Bad chunks.** Leaving out the backticks around a predicate (`[name == "x"]`) makes the chain invalid, and a model that does it does it through most of a chunk. R by chunk:
+
+| Run | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| DeepSeek high | 96 | 93 | 94 | 96 | 96 | 97 | 97 |
+| DeepSeek low | 97 | 93 | 94 | 97 | 96 | 95 | 97 |
+| GLM high | 96 | 2 | 63 | 93 | 96 | 93 | 97 |
+| GLM low | 94 | 75 | 94 | 95 | 93 | 92 | 97 |
+| Qwen4 high | 94 | 72 | 87 | 88 | 48 | 75 | 69 |
+| Qwen4 low | 66 | 83 | 1 | 61 | 75 | 73 | 95 |
+| Gemma | 68 | 70 | 37 | 1 | 75 | 73 | 71 |
+
+- **Chains for locators the converter skips.** DeepSeek low gave H07, C06, C07 and L296 a chain the harness calls CORRECT, GLM low A13. L296 and A13 never matched an element in the harness, so they prove nothing; C06 and C07 failed on a device in the forms tried in the [device check](#device-check-phase-5-c1); H07 is not a general rule.
+
+### Limits
+
+- One run per cell and chunks of 100, while the Claude runs got the whole list in one request (except Sonnet 4.6).
+- OpenRouter sent the chunks to different providers (listed in `chunks` of each `llm/out/*-c100.json`). Their effect cannot be separated from the spread of the model: for Qwen4 low the same provider returned 0, 68 and 1 invalid chains in three chunks.
+- `high` against `low` is not a trend: GLM and DeepSeek (S) are lower at `high`, Qwen4 is higher, and single chunks explain much of it.
+- Possible training contamination, as for 5.6.
+
 ## Device check (Phase 5, C1)
 
 Phase 4 left two kinds of candidate. The first are forms that only the models emit (`MATCHES`, `[c]`, `.length`, `$…$` for `descendant::` / `ancestor::`, B16 without a predicate). The second are forms the converter already emits but that Phase 4 marked as doubtful (`value.doubleValue`, `rect.x`, `index`, `hittable`). C1 runs both against the XPath on LocatorLab, on the simulator and on the iPhone, and also checks two XPath behaviours of WDA (`XCUIElementTypeAny`, `[-1]` for `last()`). The converter and the harness were not changed, so R and S are unchanged (no row in "Progress since Phase 1"). Results: `device/results-c1.json` (simulator), `device/results-c1-device.json` (iPhone); cases: `device/cases-c1.json`.

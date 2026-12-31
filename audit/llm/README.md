@@ -9,6 +9,7 @@ Haiku, Sonnet and Opus convert the 678 locators of `../coverage-cases.json` when
 | `build-input.js` | Builds `input.json` (shuffled `{ id, xpath }`, runtime strings) and `key.json` (original id, group, baseline verdict) |
 | `prompt.md` | The prompt every run gets |
 | `run.js` | One run: `node run.js <haiku\|sonnet\|opus\|…\|sonnet56\|opus56> <effort> <run>` in an empty temp folder → `out/<model>-<effort>-<run>.json` |
+| `run-openrouter.js` | The plain request to other models through the OpenRouter API, in chunks of 100: `EFFORT=low\|high node run-openrouter.js <qwen4\|gemma4\|glm53\|deepseek41\|all>` → `out/<model>-<effort>-c100.json`. Needs `OPENROUTER_API_KEY`; stops at `BUDGET` dollars (3) |
 | `stage.sh` | Waves of runs from `low` to `max`, three models in parallel, each scored on finish. `EFFORTS="low max"` limits the levels; `touch STOP` pauses before the next wave |
 | `score.js` | Scores outputs with mini-WDA (`../harness/out/wdaemu`, built by `../harness/wda/build.sh`) → `scores/<name>.json`. `node score.js --converter` scores the converter on the same input |
 | `table.js` | The results table (Markdown) |
