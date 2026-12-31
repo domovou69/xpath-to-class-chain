@@ -921,6 +921,83 @@ Each model is shown twice: with the plain Phase 4 prompt (task text and one exam
 4. A higher effort does not pay: Opus is flat from `low`, Sonnet gains most from `low` to `medium` and Haiku gets worse above `medium`. `max` costs 2–4× and up to 6× the time of the level below for at most +3.3 S (Sonnet), and it spends 80–90 % of its tokens on thinking. Opus `max` did not finish (see Excluded above).
 5. Recommendation: convert with the converter, which never emits a wrong chain. For the locators it skips, a model helps (opus / low or sonnet / low), but its chains need the harness or a device check before they replace the XPath.
 
+## Claude 5.6 at effort medium
+
+Opus 5.6 and Sonnet 5.6 got the Phase 4 task on the same 678 locators (2026-12-30), one run each, at effort `medium`. The 5.5 models were then run again at the same effort on the same CLI (2026-12-31), so that each pair differs in the model only. The Phase 4 runs of 5.5 (October) are kept beside them. iOS class chain only.
+
+### Setup
+
+As in [Phase 4](#plain-llms-vs-the-converter-phase-4): the same `input.json`, the same [`llm/prompt.md`](llm/prompt.md) with no rules or hints, the same isolation in [`llm/run.js`](llm/run.js) (an empty temp folder, tools `Read` and `Write`, no settings, hooks, MCP, memory or session; no internet tool and no copy of the repository). The only change to the runner is the two new model keys, `sonnet56` and `opus56`. Every run returned all 678 entries with no permission denial. The new 5.5 runs are `sonnet-medium-4` and `opus-medium-4`.
+
+All answers and today's converter were scored with the same `score.js`. The verdicts of the stored October answers are identical to the stored ones. The new scores are in [`llm/scores/rescored-56/`](llm/scores/rescored-56/); the older files in `llm/scores/` are not changed.
+
+### Results
+
+R and S are [scoring v2](#scoring-v2-and-q): WRONG and INVALID earn -1. The Phase 4 tables use v1, where they earn 0, so the v1 pair is given too. "Oct" is the Phase 4 run on Claude Code 2.1.296; the others ran on 2.1.358.
+
+| | Converter | Sonnet 5.5 Oct | Sonnet 5.5 | Sonnet 5.6 | Opus 5.5 Oct | Opus 5.5 | Opus 5.6 |
+|---|---|---|---|---|---|---|---|
+| CORRECT | 527 | 513 | 508 | 523 | 518 | 521 | 527 |
+| DRIFT (approximate) | 52 | 40 | 6 | 42 | 42 | 43 | 43 |
+| WRONG | 0 | 4 | 5 | 4 | 1 | 1 | 3 |
+| INVALID (WDA rejects the chain) | 0 | 3 | 0 | 3 | 3 | 0 | 0 |
+| Skipped, rightly | 97 | 104 | 141 | 100 | 103 | 103 | 100 |
+| Skipped, though a chain exists (GAP) | 0 | 12 | 16 | 3 | 9 | 8 | 2 |
+| Not judged (WDA rejects the XPath) | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
+| Excluded from the input | 2 | 2 | 2 | 2 | 2 | 2 | 2 |
+| **R / S (v2)** | **96.0 / 93.6** | 93.7 / 74.9 | 91.6 / 61.0 | 94.7 / 83.2 | 94.7 / 81.2 | 95.4 / 83.6 | 95.4 / 87.6 |
+| R / S (v1) | 96.0 / 93.6 | 94.1 / 77.6 | 91.6 / 64.0 | 95.1 / 85.9 | 95.1 / 81.9 | 95.4 / 83.6 | 95.4 / 88.6 |
+| Wall time, min | seconds | 5.3 | 4.6 | 4.4 | 8.5 | 10.8 | 5.9 |
+| Input tokens, with cache | — | 358k | 324k | 169k | 414k | 308k | 170k |
+| Output tokens | — | 58k | 54k | 52k | 66k | 80k | 53k |
+| of which thinking | — | 15k | 12k | 10k | 20k | 36k | 11k |
+| Cost, $ (CLI, API equivalent) | — | 1.05 | 0.99 | 0.95 | 2.33 | 2.70 | 1.94 |
+
+No run reaches the converter on R or S.
+
+On the 563 real locators (the corpus) both Opus runs of 31 and 30 December are the same: 451 CORRECT, 33 DRIFT, no WRONG, no INVALID, no GAP. The converter has 451 CORRECT and 39 DRIFT, so the gap of 0.6 in R is six approximations that the models skip and the converter emits. Sonnet 5.6 has 2 INVALID there. The new Sonnet 5.5 run has no WRONG and no INVALID, but skips far more (4 GAP, and most of the approximations).
+
+### Errors
+
+WRONG and INVALID; "right", "GAP" and "skip" (a right skip) are what the other runs did on the same case.
+
+| Case | XPath | Sonnet 5.5 Oct | Sonnet 5.5 | Sonnet 5.6 | Opus 5.5 Oct | Opus 5.5 | Opus 5.6 |
+|---|---|---|---|---|---|---|---|
+| F03 | `//XCUIElementTypeCell[.//*[@name="x"]]` | WRONG | skip | WRONG | WRONG | WRONG | WRONG |
+| H02 | `//*[matches(@name,"^a.c$")]` | WRONG | WRONG | WRONG | GAP | GAP | WRONG |
+| H09 | `//*[string-join(tokenize(@label," "),"-")="a-b"]` | WRONG | skip | WRONG | skip | skip | WRONG |
+| B02 | `//XCUIElementTypeButton[@label!="a"]` | WRONG | WRONG | right | right | right | right |
+| B16 | `//XCUIElementTypeButton[@enabled=true()]` | GAP | WRONG | WRONG | right | right | right |
+| A13 | `//XCUIElementTypeLabel[@name="a"]` | skip | WRONG | skip | skip | skip | skip |
+| E04 | `//XCUIElementTypeButton[last()]` | skip | WRONG | skip | skip | skip | skip |
+| G05, L119, L162 | a line break inside a literal | INVALID | right or skip | INVALID | INVALID | right | right |
+
+- **The line break is not a 5.6 gain for Opus:** Opus 5.5 writes it correctly too on the same CLI.
+- **Opus 5.6 against 5.5:** real locators are the same; on the spec cases GAP goes from 8 to 2 (H01-H06: 5.5 said the driver has no `matches()` and similar functions), and trying instead of skipping adds two WRONG chains, H02 and H09.
+- **Sonnet 5.6 against 5.5:** fewer skips and more right answers, but it still copies a raw line break into the predicate. Both write a wrong chain for B16 on this CLI.
+- **F03** is wrong wherever a chain was written: `$name == "x"$` also matches the element itself.
+
+Both 5.6 runs gave a proven chain for H07, C06 and C07, which the converter skips. These cases are outside the S denominator and do not change a score. Both also wrote a chain for H08 (`tokenize(…)[2]`); WDA in the emulator rejects the XPath, so it is not judged.
+
+### Across generations
+
+The 5.0 models were run only at effort `low`, in October on Claude Code 2.1.296. Those answers, scored again with the same `score.js`, give a rough third point; they were not run again.
+
+| | Sonnet 5 (`low`, Oct) | Sonnet 5.5 | Sonnet 5.6 | Opus 5 (`low`, Oct) | Opus 5.5 | Opus 5.6 |
+|---|---|---|---|---|---|---|
+| R / S (v2) | 94.8 / 50.0 | 91.6 / 61.0 | 94.7 / 83.2 | 93.9 / 60.0 | 95.4 / 83.6 | 95.4 / 87.6 |
+| WRONG + INVALID | 12 | 5 | 7 | 6 | 1 | 3 |
+| GAP | 18 | 16 | 3 | 18 | 8 | 2 |
+
+The 5.0 point differs in effort and CLI as well as in the model, and each point is one run: read it as a direction, not as a measured trend.
+
+### Limits
+
+- **Possible training contamination.** The repository, this report and the articles, with answers to many of these cases, have been public since mid-October 2026 and may be in the 5.6 training data. Running 5.5 again does not remove this.
+- **One run per cell, and the spread is large.** The two Sonnet 5.5 runs, same model, prompt and effort, differ by 2.1 points of R and 13.9 of S (the second one skipped most approximations). The CLI version differs between them, so this is run-to-run spread and CLI effect together. A difference of a few points between models means nothing.
+- **CLI.** It was updated between October and December; input tokens of the two 5.5 runs on 2.1.358 are still about twice those of 5.6.
+- The verdicts come from mini-WDA, not from a device.
+
 ## Device check (Phase 5, C1)
 
 Phase 4 left two kinds of candidate. The first are forms that only the models emit (`MATCHES`, `[c]`, `.length`, `$…$` for `descendant::` / `ancestor::`, B16 without a predicate). The second are forms the converter already emits but that Phase 4 marked as doubtful (`value.doubleValue`, `rect.x`, `index`, `hittable`). C1 runs both against the XPath on LocatorLab, on the simulator and on the iPhone, and also checks two XPath behaviours of WDA (`XCUIElementTypeAny`, `[-1]` for `last()`). The converter and the harness were not changed, so R and S are unchanged (no row in "Progress since Phase 1"). Results: `device/results-c1.json` (simulator), `device/results-c1-device.json` (iPhone); cases: `device/cases-c1.json`.
