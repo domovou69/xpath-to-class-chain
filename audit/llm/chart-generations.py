@@ -65,6 +65,6 @@ for name, key, pts in LINES:
         o.append(text(437, y, f'{name} {gen}', 'lab') + row(y, skip, edge, real, tok, mins, f'${cost:.2f}', 'lab'))
     y += 34
 o.append(text(70, 420, '<tspan font-weight="600">Real</tspan>: 563 locators from real test suites. <tspan font-weight="600">Edge</tspan>: 115 artificial cases built to be hard.', 't2'))
-o.append(text(70, 436, '<tspan font-weight="600">Skip</tspan>: skipped though a chain exists. The converter: no such skip, no wrong chain. Tokens: output.', 't2'))
+o.append(text(70, 436, '<tspan font-weight="600">Skip</tspan>: skipped though a chain exists.', 't2'))
 o.append('</svg>')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'llm-chart-generations.svg'), 'w').write('\n'.join(o) + '\n')
