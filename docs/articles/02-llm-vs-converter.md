@@ -45,19 +45,19 @@ So I asked Claude to do the same job and scored the answers with the same checks
 
 I gave Opus 5.6 and Sonnet 5.6 the same plain request, and ran 5.5 again beside them (effort `medium`, one run each, same current Claude Code). The 5 points on the chart are the runs from [Older models](#older-models). Scoring is the same as below.
 
-![Edge-case score by Claude generation: Opus and Sonnet 5, 5.5, 5.6 against the converter](img/llm-chart-generations.png)
+![Do you still need a converter? Mostly not: Opus and Sonnet 5, 5.5, 5.6 against the converter](img/llm-chart-generations.png)
 
-| Model         | R        | S        | Wrong | Min     | Cost  |
-| ------------- | -------- | -------- | ----- | ------- | ----- |
-| **Converter** | **96.0** | **93.6** | **0** | seconds | free  |
-| Opus 5.5      | 95.4     | 83.6     | 1     | 10.8    | $2.70 |
-| Opus 5.6      | 95.4     | 88.6     | 3     | 5.9     | $1.94 |
-| Sonnet 5.5    | 91.6     | 64.0     | 5     | 4.6     | $0.99 |
-| Sonnet 5.6    | 95.1     | 85.9     | 7     | 4.4     | $0.95 |
+| Model         | R        | S        | Wrong, real | Wrong, edge | Min     | Cost  |
+| ------------- | -------- | -------- | ----------- | ----------- | ------- | ----- |
+| **Converter** | **96.0** | **93.6** | **0**       | **0**       | seconds | free  |
+| Opus 5.5      | 95.4     | 83.6     | 0           | 1           | 10.8    | $2.70 |
+| Opus 5.6      | 95.4     | 88.6     | 0           | 3           | 5.9     | $1.94 |
+| Sonnet 5.5    | 91.6     | 64.0     | 0           | 5           | 4.6     | $0.99 |
+| Sonnet 5.6    | 95.1     | 85.9     | 2           | 5           | 4.4     | $0.95 |
 
-**Do you still need a converter? For a one-off migration, mostly not.** On the 563 real locators, Opus 5.5 and 5.6 made no wrong chain (Sonnet 5.6 made two that WDA rejects). What is left are unusual edge cases that you may never meet, or can fix when a test fails. Watch for one thing: a wrong chain does not always fail, it can find another element.
+"Real" are the 563 locators from real test suites (the R score), "edge" are the 115 artificial cases built to be hard (the S score).
 
-The converter still wins if you want the same answer on every run, no cost and nothing to double-check. On the total score no model run reached it, although both 5.6 models found an exact chain for three edge cases that it skips.
+**Do you still need a converter? For a one-off migration, mostly not.** With no instructions, Claude 5.6 handles real locators almost as well as the converter. What is left are rare edge cases.
 
 ---
 
