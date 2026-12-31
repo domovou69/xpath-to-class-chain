@@ -1049,6 +1049,26 @@ GLM high: chunks 3 and 5 were answered twice, because two processes ran at once.
 - `high` against `low` is not a trend: GLM and DeepSeek (S) are lower at `high`, Qwen4 is higher, and single chunks explain much of it.
 - Possible training contamination, as for 5.6.
 
+### With rules in the prompt
+
+Qwen4 and DeepSeek at `high`, one run per prompt (2026-12-31), the same chunks. `v4` is the prompt of phase 5. `short` ([`llm/prompt-short.md`](llm/prompt-short.md)) has nine rules, chosen from the mistakes of the plain runs. `v5` ([`llm/prompt-v5.md`](llm/prompt-v5.md)) is v4 with a block of the most frequent mistakes in front, written after the v4 and short runs.
+
+| Model | Rules | R / S (v1) | R / S (v2) | Usable vs converter | Wrong or invalid, real / edge | GAP, real | R by chunk (v1) |
+|---|---|---|---|---|---|---|---|
+| Qwen4 | none | 76.5 / 37.1 | 72.0 / 32.1 | 71.7 % | 22 / 7 | 56 | 94, 72, 87, 88, 48, 75, 69 |
+| Qwen4 | v4 | 87.0 / 68.9 | 79.7 / 47.3 | 88.4 % | 36 / 13 | 4 | 96, 45, 94, 96, 96, 93, 97 |
+| Qwen4 | short | 93.6 / 49.2 | 92.8 / 40.9 | 91.4 % | 4 / 11 | 6 | 96, 90, 93, 93, 96, 91, 97 |
+| Qwen4 | v5 | 73.9 / 72.8 | 52.7 / 55.8 | 77.0 % | 104 / 13 | 1 | 92, 91, 51, 52, 96, 44, 97 |
+| DeepSeek | none | 95.4 / 63.4 | 95.2 / 56.6 | 96.0 % | 1 / 9 | 0 | 96, 93, 94, 96, 96, 97, 97 |
+| DeepSeek | v4 | 95.3 / 76.2 | 95.3 / 65.2 | 96.9 % | 0 / 4 | 1 | 97, 92, 94, 96, 96, 96, 97 |
+| DeepSeek | short | 95.3 / 61.8 | 95.3 / 58.8 | 94.6 % | 0 / 4 | 0 | 96, 93, 94, 96, 96, 96, 97 |
+| DeepSeek | v5 | 95.2 / 85.2 | 95.2 / 83.2 | 97.1 % | 0 / 2 | 1 | 96, 91, 94, 96, 96, 96, 97 |
+
+- **DeepSeek gains on the edge cases** (S 63.4 → 85.2 with v5) and sent no wrong chain on real locators with any rules. The two left with v5 are A07 and A08: it wrote `XCUIElementTypeApplication/` at the start of the chain.
+- **Qwen4 skips far less with rules** (GAP 56 → 1 to 6), but its syntax is unstable: with v4 it left out the backticks in 42 chains, with v5 it wrote `CONTAINS[name, "x"]` in 71. That form appears with v4 too (35 chains) and never with `short`, the only rules without `CONTAINS[c]`; that may be the cause, but it was not tested.
+- **Some wrong chains look right.** Qwen4 changed `@name` to `label` or back in a few chains (L425 with `short`, L051 with v4). No syntax check finds that.
+- **Limits.** One run per cell. `short` and `v5` were written with knowledge of the mistakes on these locators, so their scores are optimistic; they were not tried on other locators.
+
 ## Device check (Phase 5, C1)
 
 Phase 4 left two kinds of candidate. The first are forms that only the models emit (`MATCHES`, `[c]`, `.length`, `$…$` for `descendant::` / `ancestor::`, B16 without a predicate). The second are forms the converter already emits but that Phase 4 marked as doubtful (`value.doubleValue`, `rect.x`, `index`, `hittable`). C1 runs both against the XPath on LocatorLab, on the simulator and on the iPhone, and also checks two XPath behaviours of WDA (`XCUIElementTypeAny`, `[-1]` for `last()`). The converter and the harness were not changed, so R and S are unchanged (no row in "Progress since Phase 1"). Results: `device/results-c1.json` (simulator), `device/results-c1-device.json` (iPhone); cases: `device/cases-c1.json`.

@@ -74,6 +74,23 @@ Effort levels of the three 5.5 models on the plain request: a higher effort does
 
 DeepSeek is close to the converter on real locators, but every run sent wrong chains. The small open models (Qwen4, Gemma) are far behind. One bad chunk can move a score a lot, so do not read `high` against `low` as a trend. Details: [`audit/coverage-report.md`](../audit/coverage-report.md#other-models-through-openrouter-pilot).
 
+The same two models with rules in the prompt, effort `high`, one run each:
+
+| Model | Rules | R | S | Converted vs converter | Wrong or invalid, real / edge |
+| --- | --- | --- | --- | --- | --- |
+| Qwen4 | none | 76.5 | 37.1 | 71.7 % | 22 / 7 |
+| Qwen4 | v4 | 87.0 | 68.9 | 88.4 % | 36 / 13 |
+| Qwen4 | short | 93.6 | 49.2 | 91.4 % | 4 / 11 |
+| Qwen4 | v5 | 73.9 | 72.8 | 77.0 % | 104 / 13 |
+| DeepSeek | none | 95.4 | 63.4 | 96.0 % | 1 / 9 |
+| DeepSeek | v4 | 95.3 | 76.2 | 96.9 % | 0 / 4 |
+| DeepSeek | short | 95.3 | 61.8 | 94.6 % | 0 / 4 |
+| DeepSeek | v5 | 95.2 | 85.2 | 97.1 % | 0 / 2 |
+
+- **DeepSeek: use [v5](../audit/llm/prompt-v5-run.md).** With any of the rules it sent no wrong chain on real locators, and v5 gives the best score on edge cases.
+- **Qwen4: no prompt makes it safe.** The [short rules](../audit/llm/prompt-short.md) were best on real locators; with the long ones it wrote whole chunks in a broken form.
+- For Claude, v4 stays the tested prompt; v5 was not run on it. The rules of `short` and `v5` were written after seeing mistakes on these same locators, so their scores are somewhat optimistic.
+
 **Lookup speed.** A class chain is faster than the XPath it replaces, and the gain grows with the page: on a simulator and an iPhone 13 Pro Max it saved 22–29 % per lookup at every size from 100 to 2000 elements in the tree, which is 25 ms at 100 elements on the simulator and 676 ms at 2000 on the iPhone. The chain was faster in all 240 timed lookups.
 
 ![Time per element lookup vs. elements in the tree, XPath and class chain, simulator and iPhone](../audit/scale-chart.svg)

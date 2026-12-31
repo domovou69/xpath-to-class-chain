@@ -40,4 +40,4 @@ else console.log(result.status, result.locator);
 
 ## No shell
 
-In a chat that cannot run commands, use the [playground](https://domovou69.github.io/xpath-to-class-chain/) for single locators, or give the model the [rules prompt](../audit/llm/prompt-v4-run.md) with your list and check every chain it returns.
+In a chat that cannot run commands, use the [playground](https://domovou69.github.io/xpath-to-class-chain/) for single locators, or give the model a rules prompt with your list and check every chain it returns: [v4](../audit/llm/prompt-v4-run.md) for Claude, [v5](../audit/llm/prompt-v5-run.md) for DeepSeek. Small open models such as Qwen4-35B still break chains with every prompt we tried ([results](results.md)).
