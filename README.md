@@ -83,6 +83,7 @@ Install globally to run it without `npx`: `npm install -g xpath-to-class-chain`.
 
 - [Reference](docs/reference.md): flags, statuses, what converts to what, the optimizer, the JSON report, device findings, library API, the Claude Code skill, tests
 - [Clients](docs/clients.md): the calls that are rewritten, per client
+- [AI agents](docs/ai-agents.md): rules to copy into `AGENTS.md`, so that an agent runs the converter instead of guessing
 - [Results](docs/results.md): scores by source, LLM comparison, lookup speed, versions checked
 - [Audit](audit/README.md): how correctness was proven, with all data and scripts
 - [Workflow](docs/workflow.md): how the project is kept correct when Appium, the driver or WDA change, what each check proves, where the rules live
