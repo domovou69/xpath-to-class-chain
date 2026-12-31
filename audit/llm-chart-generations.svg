@@ -1,31 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 520" width="1180" height="520" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
-<rect width="1180" height="520" fill="#fcfcfb"/>
-<text x="60" y="38" font-size="20" font-weight="600" fill="#0b0b0b">Edge-case score by Claude generation</text>
-<text x="60" y="60" font-size="12" fill="#52514e">S, 0–100; under each score: wrong chains in the run</text>
-<line x1="60" x2="740" y1="390.0" y2="390.0" stroke="#ebeae4"/><text x="50" y="394.0" font-size="11" fill="#7a7872" text-anchor="end">40</text>
-<line x1="60" x2="740" y1="290.0" y2="290.0" stroke="#ebeae4"/><text x="50" y="294.0" font-size="11" fill="#7a7872" text-anchor="end">60</text>
-<line x1="60" x2="740" y1="190.0" y2="190.0" stroke="#ebeae4"/><text x="50" y="194.0" font-size="11" fill="#7a7872" text-anchor="end">80</text>
-<line x1="60" x2="740" y1="90.0" y2="90.0" stroke="#ebeae4"/><text x="50" y="94.0" font-size="11" fill="#7a7872" text-anchor="end">100</text>
-<text x="150" y="420" font-size="14" font-weight="600" fill="#52514e" text-anchor="middle">5</text>
-<text x="400" y="420" font-size="14" font-weight="600" fill="#52514e" text-anchor="middle">5.5</text>
-<text x="650" y="420" font-size="14" font-weight="600" fill="#52514e" text-anchor="middle">5.6</text>
-<line x1="60" x2="740" y1="122.00000000000006" y2="122.00000000000006" stroke="#0b0b0b" stroke-dasharray="5 5"/><text x="66" y="114.00000000000006" font-size="12" font-weight="600" fill="#0b0b0b">Converter: 93.6, 0 wrong chains</text>
-<polyline points="150,277.5 400,172.0 650,147.0" fill="none" stroke="#2a78d6" stroke-width="3"/>
-<circle cx="150" cy="277.5" r="6" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/><text x="150" y="251.5" font-size="14" font-weight="600" fill="#2a78d6" text-anchor="middle">62.5</text><text x="150" y="265.5" font-size="11" fill="#7a7872" text-anchor="middle">6 wrong</text>
-<circle cx="400" cy="172.0" r="6" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/><text x="400" y="146.0" font-size="14" font-weight="600" fill="#2a78d6" text-anchor="middle">83.6</text><text x="400" y="160.0" font-size="11" fill="#7a7872" text-anchor="middle">1 wrong</text>
-<circle cx="650" cy="147.0" r="6" fill="#2a78d6" stroke="#fcfcfb" stroke-width="2"/><text x="696" y="145.0" font-size="14" font-weight="600" fill="#2a78d6" text-anchor="middle">88.6</text><text x="696" y="159.0" font-size="11" fill="#7a7872" text-anchor="middle">3 wrong</text>
-<polyline points="150,307.5 400,270.0 650,160.5" fill="none" stroke="#eb6834" stroke-width="3"/>
-<circle cx="150" cy="307.5" r="6" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/><text x="150" y="329.5" font-size="14" font-weight="600" fill="#eb6834" text-anchor="middle">56.5</text><text x="150" y="343.5" font-size="11" fill="#7a7872" text-anchor="middle">12 wrong</text>
-<circle cx="400" cy="270.0" r="6" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/><text x="400" y="292.0" font-size="14" font-weight="600" fill="#eb6834" text-anchor="middle">64.0</text><text x="400" y="306.0" font-size="11" fill="#7a7872" text-anchor="middle">5 wrong</text>
-<circle cx="650" cy="160.5" r="6" fill="#eb6834" stroke="#fcfcfb" stroke-width="2"/><text x="650" y="182.5" font-size="14" font-weight="600" fill="#eb6834" text-anchor="middle">85.9</text><text x="650" y="196.5" font-size="11" fill="#7a7872" text-anchor="middle">7 wrong</text>
-<text x="1010" y="100" font-size="12" fill="#7a7872" text-anchor="end">output tokens (thinking)</text><text x="1070" y="100" font-size="12" fill="#7a7872" text-anchor="end">min</text><text x="1140" y="100" font-size="12" fill="#7a7872" text-anchor="end">cost</text>
-<circle cx="790" cy="130" r="6" fill="#2a78d6"/><text x="804" y="134" font-size="13" font-weight="600" fill="#0b0b0b">Opus</text>
-<text x="804" y="156" font-size="13" fill="#52514e">5</text><text x="1010" y="156" font-size="13" fill="#52514e" text-anchor="end">70k (24k)</text><text x="1070" y="156" font-size="13" fill="#52514e" text-anchor="end">11.6</text><text x="1140" y="156" font-size="13" fill="#52514e" text-anchor="end">$3.11</text>
-<text x="804" y="178" font-size="13" fill="#52514e">5.5</text><text x="1010" y="178" font-size="13" fill="#52514e" text-anchor="end">80k (36k)</text><text x="1070" y="178" font-size="13" fill="#52514e" text-anchor="end">10.8</text><text x="1140" y="178" font-size="13" fill="#52514e" text-anchor="end">$2.70</text>
-<text x="804" y="200" font-size="13" fill="#52514e">5.6</text><text x="1010" y="200" font-size="13" fill="#52514e" text-anchor="end">53k (11k)</text><text x="1070" y="200" font-size="13" fill="#52514e" text-anchor="end">5.9</text><text x="1140" y="200" font-size="13" fill="#52514e" text-anchor="end">$1.94</text>
-<circle cx="790" cy="232" r="6" fill="#eb6834"/><text x="804" y="236" font-size="13" font-weight="600" fill="#0b0b0b">Sonnet</text>
-<text x="804" y="258" font-size="13" fill="#52514e">5</text><text x="1010" y="258" font-size="13" fill="#52514e" text-anchor="end">140k (81k)</text><text x="1070" y="258" font-size="13" fill="#52514e" text-anchor="end">21.8</text><text x="1140" y="258" font-size="13" fill="#52514e" text-anchor="end">$2.27</text>
-<text x="804" y="280" font-size="13" fill="#52514e">5.5</text><text x="1010" y="280" font-size="13" fill="#52514e" text-anchor="end">54k (12k)</text><text x="1070" y="280" font-size="13" fill="#52514e" text-anchor="end">4.6</text><text x="1140" y="280" font-size="13" fill="#52514e" text-anchor="end">$0.99</text>
-<text x="804" y="302" font-size="13" fill="#52514e">5.6</text><text x="1010" y="302" font-size="13" fill="#52514e" text-anchor="end">52k (10k)</text><text x="1070" y="302" font-size="13" fill="#52514e" text-anchor="end">4.4</text><text x="1140" y="302" font-size="13" fill="#52514e" text-anchor="end">$0.95</text>
-<text x="60" y="495" font-size="12" fill="#7a7872">S = score on edge cases (0–100). R = score on real-world locators (0–100), stays at 92–95 for every point. 678 locators per run.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 446" width="840" height="446" role="img" aria-label="Edge-case score by Claude generation">
+<style>
+  svg { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .t1 { fill: #0b0b0b; font-size: 16px; font-weight: 600; }
+  .t2 { fill: #898781; font-size: 11px; }
+  .sub { fill: #52514e; font-size: 12px; }
+  .hd { fill: #52514e; font-size: 12px; font-weight: 700; }
+  .lab { fill: #52514e; font-size: 13px; }
+  .name { fill: #0b0b0b; font-size: 13px; font-weight: 600; }
+  .v { font-size: 13px; font-weight: 600; }
+  .grid { stroke: #e1e0d9; } .axis { stroke: #c3c2b7; } .ref { stroke: #0b0b0b; stroke-dasharray: 4 4; }
+  .c-opus { fill: #2a78d6; } .c-sonnet { fill: #eb6834; } .dot { stroke: #fcfcfb; stroke-width: 2; }
+  .l-opus { stroke: #2a78d6; } .l-sonnet { stroke: #eb6834; }
+</style>
+<rect width="840" height="446" rx="8" fill="#fcfcfb"/>
+<text class="t1" x="70" y="28.0" text-anchor="start">Edge-case score by Claude generation</text>
+<text class="sub" x="70" y="48.0" text-anchor="start">S, 0–100; under each score: wrong chains in the run</text>
+<line class="grid" x1="70" x2="430" y1="344.0" y2="344.0"/><text class="t2" x="62" y="348.0" text-anchor="end">40</text>
+<line class="grid" x1="70" x2="430" y1="252.7" y2="252.7"/><text class="t2" x="62" y="256.7" text-anchor="end">60</text>
+<line class="grid" x1="70" x2="430" y1="161.3" y2="161.3"/><text class="t2" x="62" y="165.3" text-anchor="end">80</text>
+<line class="grid" x1="70" x2="430" y1="70.0" y2="70.0"/><text class="t2" x="62" y="74.0" text-anchor="end">100</text>
+<line class="axis" x1="70" x2="430" y1="344" y2="344"/><line class="axis" x1="70" x2="70" y1="70" y2="344"/>
+<text class="name" x="110" y="364.0" text-anchor="middle">5</text>
+<text class="name" x="250" y="364.0" text-anchor="middle">5.5</text>
+<text class="name" x="385" y="364.0" text-anchor="middle">5.6</text>
+<text class="t2" x="250" y="384.0" text-anchor="middle">Claude generation</text>
+<line class="ref" x1="70" x2="430" y1="99.2" y2="99.2"/><text class="sub" x="76" y="91.2" text-anchor="start"><tspan class="name">Converter</tspan> S 93.6 · 0 wrong · free</text>
+<polyline class="l-opus" fill="none" stroke-width="2" points="110,241.2 250,144.9 385,122.1"/>
+<circle class="dot c-opus" cx="110" cy="241.2" r="6"/><text class="v c-opus" x="85" y="234.2" text-anchor="middle">62.5</text><text class="t2" x="85" y="247.2" text-anchor="middle">6 wrong</text>
+<circle class="dot c-opus" cx="250" cy="144.9" r="6"/><text class="v c-opus" x="250" y="120.9" text-anchor="middle">83.6</text><text class="t2" x="250" y="133.9" text-anchor="middle">1 wrong</text>
+<circle class="dot c-opus" cx="385" cy="122.1" r="6"/><text class="v c-opus" x="418" y="119.1" text-anchor="middle">88.6</text><text class="t2" x="418" y="132.1" text-anchor="middle">3 wrong</text>
+<polyline class="l-sonnet" fill="none" stroke-width="2" points="110,268.6 250,234.4 385,134.4"/>
+<circle class="dot c-sonnet" cx="110" cy="268.6" r="6"/><text class="v c-sonnet" x="110" y="289.6" text-anchor="middle">56.5</text><text class="t2" x="110" y="302.6" text-anchor="middle">12 wrong</text>
+<circle class="dot c-sonnet" cx="250" cy="234.4" r="6"/><text class="v c-sonnet" x="250" y="255.4" text-anchor="middle">64.0</text><text class="t2" x="250" y="268.4" text-anchor="middle">5 wrong</text>
+<circle class="dot c-sonnet" cx="385" cy="134.4" r="6"/><text class="v c-sonnet" x="385" y="155.4" text-anchor="middle">85.9</text><text class="t2" x="385" y="168.4" text-anchor="middle">7 wrong</text>
+<text class="hd" x="660" y="76.0" text-anchor="end">output tokens (thinking)</text><text class="hd" x="728" y="76.0" text-anchor="end">min</text><text class="hd" x="800" y="76.0" text-anchor="end">cost</text>
+<circle class="c-opus" cx="480" cy="100" r="6"/><text class="name" x="492" y="104.0" text-anchor="start">Opus</text>
+<text class="lab" x="492" y="126.0" text-anchor="start">Opus 5</text><text class="lab" x="660" y="126.0" text-anchor="end">70k (24k)</text><text class="lab" x="728" y="126.0" text-anchor="end">11.6</text><text class="lab" x="800" y="126.0" text-anchor="end">$3.11</text>
+<text class="lab" x="492" y="148.0" text-anchor="start">Opus 5.5</text><text class="lab" x="660" y="148.0" text-anchor="end">80k (36k)</text><text class="lab" x="728" y="148.0" text-anchor="end">10.8</text><text class="lab" x="800" y="148.0" text-anchor="end">$2.70</text>
+<text class="lab" x="492" y="170.0" text-anchor="start">Opus 5.6</text><text class="lab" x="660" y="170.0" text-anchor="end">53k (11k)</text><text class="lab" x="728" y="170.0" text-anchor="end">5.9</text><text class="lab" x="800" y="170.0" text-anchor="end">$1.94</text>
+<circle class="c-sonnet" cx="480" cy="200" r="6"/><text class="name" x="492" y="204.0" text-anchor="start">Sonnet</text>
+<text class="lab" x="492" y="226.0" text-anchor="start">Sonnet 5</text><text class="lab" x="660" y="226.0" text-anchor="end">140k (81k)</text><text class="lab" x="728" y="226.0" text-anchor="end">21.8</text><text class="lab" x="800" y="226.0" text-anchor="end">$2.27</text>
+<text class="lab" x="492" y="248.0" text-anchor="start">Sonnet 5.5</text><text class="lab" x="660" y="248.0" text-anchor="end">54k (12k)</text><text class="lab" x="728" y="248.0" text-anchor="end">4.6</text><text class="lab" x="800" y="248.0" text-anchor="end">$0.99</text>
+<text class="lab" x="492" y="270.0" text-anchor="start">Sonnet 5.6</text><text class="lab" x="660" y="270.0" text-anchor="end">52k (10k)</text><text class="lab" x="728" y="270.0" text-anchor="end">4.4</text><text class="lab" x="800" y="270.0" text-anchor="end">$0.95</text>
+<text class="t2" x="70" y="426.0" text-anchor="start"><tspan font-weight="600">S</tspan> = score on edge cases (0–100). <tspan font-weight="600">R</tspan> = score on real-world locators (0–100), stays at 92–95 for every point. 678 locators per run.</text>
 </svg>
