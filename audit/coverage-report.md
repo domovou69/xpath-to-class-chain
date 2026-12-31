@@ -979,6 +979,18 @@ WRONG and INVALID; "right", "GAP" and "skip" (a right skip) are what the other r
 
 Both 5.6 runs gave a proven chain for H07, C06 and C07, which the converter skips. These cases are outside the S denominator and do not change a score. Both also wrote a chain for H08 (`tokenize(…)[2]`); WDA in the emulator rejects the XPath, so it is not judged.
 
+### Across generations
+
+The 5.0 models were run only at effort `low`, in October on Claude Code 2.1.296. Those answers, scored again with the same `score.js`, give a rough third point; they were not run again.
+
+| | Sonnet 5 (`low`, Oct) | Sonnet 5.5 | Sonnet 5.6 | Opus 5 (`low`, Oct) | Opus 5.5 | Opus 5.6 |
+|---|---|---|---|---|---|---|
+| R / S (v2) | 94.8 / 50.0 | 91.6 / 61.0 | 94.7 / 83.2 | 93.9 / 60.0 | 95.4 / 83.6 | 95.4 / 87.6 |
+| WRONG + INVALID | 12 | 5 | 7 | 6 | 1 | 3 |
+| GAP | 18 | 16 | 3 | 18 | 8 | 2 |
+
+The 5.0 point differs in effort and CLI as well as in the model, and each point is one run: read it as a direction, not as a measured trend.
+
 ### Limits
 
 - **Possible training contamination.** The repository, this report and the articles, with answers to many of these cases, have been public since mid-October 2026 and may be in the 5.6 training data. Running 5.5 again does not remove this.
