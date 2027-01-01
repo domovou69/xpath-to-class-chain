@@ -13,6 +13,8 @@ OpenRouter (pilot)" (R / S v1, cost) and Phase 4 (Haiku 5.5 medium, plain).
 Wrong or invalid, real / edge: audit/llm/scores/rescored-56/{opus56,sonnet56}-medium-1.json,
 audit/llm/scores/{haiku-medium-1,deepseek41-high-c100,deepseek41-low-c100,glm53-low-c100,qwen4-high-c100,
 gemma4-low-c100}.json.
+Chart: img/llm-chart-generations.png (audit/llm/chart-generations.py); dev.to does not take relative
+paths, so upload it in the editor and replace the path.
 -->
 
 ## TL;DR
@@ -50,6 +52,10 @@ Claude 5.6 and Haiku 5.5 ran at effort `medium`. The four non-Claude models ran 
 
 - **Claude 5.6 is close.** The whole list took Opus 5.6 about 6 minutes and $1.94, Sonnet 5.6 about 4 minutes and $0.95 (API price).
 - **Small does not always mean weak.** Qwen4 and Gemma 4 fell far behind, but Haiku 5.5 and DeepSeek V4.1 Flash reached 94–95 on real locators. Their gap is in the hard cases.
+
+How fast this changed, by Claude generation (the line is the score on hard cases; 4.6 and 5 ran at effort `low`):
+
+![Opus and Sonnet 4.6, 5, 5.5 and 5.6 against the converter: score on hard cases, with a table of real locators, time and cost](img/llm-chart-generations.png)
 
 ## So, do you need it?
 
