@@ -87,7 +87,7 @@ Install globally to run it without `npx`: `npm install -g xpath-to-class-chain`.
 - [Results](docs/results.md): scores by source, LLM comparison, lookup speed, versions checked
 - [Audit](audit/README.md): how correctness was proven, with all data and scripts
 - [Workflow](docs/workflow.md): how the project is kept correct when Appium, the driver or WDA change, what each check proves, where the rules live
-- [Articles](docs/articles/README.md): two dev.to articles on the checks and on Claude against the converter
+- [Articles](docs/articles/README.md): three dev.to articles on the checks and on LLMs against the converter
 
 ## License
 
