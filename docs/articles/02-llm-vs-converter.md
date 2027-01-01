@@ -38,7 +38,7 @@ In [part 1](https://dev.to/mikhail_yesipchuk/xpath-to-ios-class-chain-a-converte
 
 So I asked Claude to do the same job and scored the answers with the same checks. This is not me against Claude: Claude Code helped me write the converter too. The real question is whether you should let a model convert every locator directly, or use a tool built once and checked on devices.
 
-**Update:** Claude 5.6 is almost level with the converter on real locators: [Do you still need an XPath converter?](03-do-you-still-need-a-converter.md)
+**Update:** Claude 5.6 is almost level with the converter on real locators: [Do you still need an XPath converter?](https://dev.to/mikhail_yesipchuk/do-you-still-need-an-xpath-converter-with-claude-56-maybe-not-lkk)
 
 ---
 

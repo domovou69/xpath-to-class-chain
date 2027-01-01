@@ -1,6 +1,6 @@
 ---
 title: "Do you still need an XPath converter? With Claude 5.6, maybe not"
-published: false
+published: true
 description: "I gave LLMs 678 Appium XPath locators to turn into iOS class chains. Claude 5.6 came close to my converter. For a one-off migration with a check, that may be enough."
 tags: ios, appium, testing, ai
 # cover_image: upload in the dev.to editor
@@ -64,7 +64,9 @@ How fast this changed, by Claude generation (the line is the score on hard cases
 **The converter still makes sense** when you want the same answer every time, no cost, code that never leaves your machine, or a run over a whole test folder in seconds:
 
 ```bash
-npx xpath-to-class-chain ./tests
+npx xpath-to-class-chain ./tests            # preview
+npx xpath-to-class-chain ./tests --write    # save the exact ones
+npx xpath-to-class-chain ./tests --write --loose   # also the close ones
 ```
 
 ## Limits
