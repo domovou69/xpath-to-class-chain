@@ -38,7 +38,7 @@ flowchart LR
 - The target is the newest Sauce Labs real-device image, never npm `latest`: Appium and the xcuitest driver come from
   the image, WDA is the version that driver depends on. Today: Appium 4.0.1, driver 13.8.0, WDA 17.1.4 checked; the
   image was Appium 4.0.1, driver 13.7.0, WDA 17.1.3.
-- Unlike the Android converter, an LLM judges the change here (Sonnet 5.5, effort `medium`, tools Read, Grep, Glob,
+- Unlike the Android converter, an LLM judges the change here (Sonnet 5.6, effort `medium`, tools Read, Grep, Glob,
   Write). When it is unsure it must answer "important".
 - Details: [audit/upstream/README.md](../audit/upstream/README.md).
 
