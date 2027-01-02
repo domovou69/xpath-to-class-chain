@@ -17,7 +17,7 @@ Once a quarter (the 7th of January, April, July and October), `.github/workflows
 ## How it works
 
 1. [`check.js`](check.js) (Node 20+, no dependencies) reads the newest Sauce Labs image and the WDA its driver depends on (npm), compares the git trees of both tags to find changed watched files, and collects the commits and patches. The compare API lists at most 300 files; for files beyond that, the patch is taken from each commit. It writes `out/upstream-meta.json` and, only when a watched file changed, `out/upstream-input.md`.
-2. If there is input, Claude (`claude-sonnet-5-5`, effort `medium`, through `anthropics/claude-code-action` with the `CLAUDE_CODE_OAUTH_TOKEN` secret; tools Read, Grep, Glob, Write) follows [`prompt.md`](prompt.md) and writes `out/upstream-report.json`. When unsure, it must answer "important".
+2. If there is input, Claude (`claude-sonnet-5-6`, effort `medium`, through `anthropics/claude-code-action` with the `CLAUDE_CODE_OAUTH_TOKEN` secret; tools Read, Grep, Glob, Write) follows [`prompt.md`](prompt.md) and writes `out/upstream-report.json`. When unsure, it must answer "important".
 3. [`report.js`](report.js) validates the report, writes the job summary and, when important, creates the issue. It skips an issue when an open `upstream` issue already names the same latest versions. The issue names the model and effort.
 
 ## Where the results are
